@@ -23,3 +23,21 @@ def conn(built):
 @pytest.fixture(scope="session")
 def result(built):
     return built[1]
+
+
+@pytest.fixture(scope="session")
+def store_path(tmp_path_factory):
+    """A freshly ingested store whose writer is already closed (so it can be opened read-only)."""
+    path = tmp_path_factory.mktemp("queries") / "queries.rl"
+    writer = graph.open_db(path, reset=True)
+    run_all(config.SAMPLE_DIR, writer)
+    writer.close()
+    return path
+
+
+@pytest.fixture(scope="session")
+def ro(store_path):
+    """Read-only connection, the way the CLI and agent open the store."""
+    conn = graph.open_db(store_path, read_only=True)
+    yield conn
+    conn.close()

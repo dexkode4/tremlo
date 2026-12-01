@@ -203,57 +203,57 @@ Goal: verify the real Relate API before writing any project code. Everything lea
 ## Milestone 3 — Core queries + CLI ★ (Day 5 · Dec 5)
 
 ### 3A. Result shape
-- [ ] **M3.1** Define `QueryResult` dataclass: `answer_nodes`, `paths`, `cypher`, `params`, `extra`.
-- [ ] **M3.2** Define `Hop = (node, rel_type, node)` and a path-from-Relate converter (per M0.25).
-- [ ] **M3.3** `to_json()` on results for `--json`.
+- [x] **M3.1** Define `QueryResult` dataclass: `answer_nodes`, `paths`, `cypher`, `params`, `extra`.
+- [x] **M3.2** Define `Hop = (node, rel_type, node)` and a path-from-Relate converter (per M0.25).
+- [x] **M3.3** `to_json()` on results for `--json`.
 
 ### 3B. Blast radius (`queries.blast_radius`)
-- [ ] **M3.4** Write the reverse var-length Cypher from DESIGN §10.1.
-- [ ] **M3.5** Dedupe affected nodes; keep the shortest path per node.
-- [ ] **M3.6** Second query: pipelines that `DEPLOYS` any affected service.
-- [ ] **M3.7** Flag affected PCI datastores and services touching one.
-- [ ] **M3.8** Python BFS fallback if var-length unsupported (only if M0.29 triggered).
+- [x] **M3.4** Write the reverse var-length Cypher from DESIGN §10.1.
+- [x] **M3.5** Dedupe affected nodes; keep the shortest path per node.
+- [x] **M3.6** Second query: pipelines that `DEPLOYS` any affected service.
+- [x] **M3.7** Flag affected PCI datastores and services touching one.
+- [x] **M3.8** Python BFS fallback if var-length unsupported (only if M0.29 triggered).
 
 ### 3C. Root cause (`queries.root_cause`)
-- [ ] **M3.9** Parse `--at` (default: incident time or now) and `--window` (`24h`, `72h`, `30m`).
-- [ ] **M3.10** Compute `$since` ISO string.
-- [ ] **M3.11** Write the outbound `*0..6` + `MODIFIES` Cypher from DESIGN §10.2.
-- [ ] **M3.12** Also filter `c.ts <= $at`.
-- [ ] **M3.13** Implement score: hop distance weight + recency weight + type weight (security group/network ×N).
-- [ ] **M3.14** Dedupe changes; keep best path per change; sort by score.
-- [ ] **M3.15** Verify `why checkout` → `chg-0412` #1 via `checkout → payments → sg-payments`.
+- [x] **M3.9** Parse `--at` (default: incident time or now) and `--window` (`24h`, `72h`, `30m`).
+- [x] **M3.10** Compute `$since` ISO string.
+- [x] **M3.11** Write the outbound `*0..6` + `MODIFIES` Cypher from DESIGN §10.2.
+- [x] **M3.12** Also filter `c.ts <= $at`.
+- [x] **M3.13** Implement score: hop distance weight + recency weight + type weight (security group/network ×N).
+- [x] **M3.14** Dedupe changes; keep best path per change; sort by score.
+- [x] **M3.15** Verify `why checkout` → `chg-0412` #1 via `checkout → payments → sg-payments`.
 
 ### 3D. PCI scope (`queries.pci_scope`)
-- [ ] **M3.16** Write the Cypher from DESIGN §10.3.
-- [ ] **M3.17** Flatten into a list of in-scope nodes, each with the path + reason ("consumer of", "infra of").
-- [ ] **M3.18** Include the PCI datastore itself with reason "classified pci".
-- [ ] **M3.19** Optional: materialize `IN_SCOPE_OF` edges to a `Control` node (behind a flag).
+- [x] **M3.16** Write the Cypher from DESIGN §10.3.
+- [x] **M3.17** Flatten into a list of in-scope nodes, each with the path + reason ("consumer of", "infra of").
+- [x] **M3.18** Include the PCI datastore itself with reason "classified pci".
+- [ ] **M3.19** Optional: materialize `IN_SCOPE_OF` edges to a `Control` node (behind a flag). *(skipped: optional, third on the cut list)*
 
 ### 3E. Helpers
-- [ ] **M3.20** `neighbors(id, depth)` — both directions, returns nodes + edges.
-- [ ] **M3.21** `get_node(id)` — exact lookup; clear error when not found.
+- [x] **M3.20** `neighbors(id, depth)` — both directions, returns nodes + edges.
+- [x] **M3.21** `get_node(id)` — exact lookup; clear error when not found.
 
 ### 3F. Rendering (`tremlo/render.py`)
-- [ ] **M3.22** `format_path(path)` → `checkout ─DEPENDS_ON→ payments ─DEPENDS_ON→ sg-payments`.
-- [ ] **M3.23** Rich table for blast radius (node, label, hops, PCI flag).
-- [ ] **M3.24** Rich table for root cause (rank, change id, summary, ts, target, hops, score).
-- [ ] **M3.25** Rich tree for PCI scope grouped by reason.
-- [ ] **M3.26** Dim panel showing the Cypher used.
-- [ ] **M3.27** Color by label consistently (shared palette with web view).
+- [x] **M3.22** `format_path(path)` → `checkout ─DEPENDS_ON→ payments ─DEPENDS_ON→ sg-payments`.
+- [x] **M3.23** Rich table for blast radius (node, label, hops, PCI flag).
+- [x] **M3.24** Rich table for root cause (rank, change id, summary, ts, target, hops, score).
+- [x] **M3.25** Rich tree for PCI scope grouped by reason.
+- [x] **M3.26** Dim panel showing the Cypher used.
+- [x] **M3.27** Color by label consistently (shared palette with web view).
 
 ### 3G. CLI commands
-- [ ] **M3.28** `tremlo blast <id>` (+ `--json`).
-- [ ] **M3.29** `tremlo why <id> [--at] [--window]` (+ `--json`).
-- [ ] **M3.30** `tremlo pci` (+ `--json`).
-- [ ] **M3.31** Friendly error for unknown ids (suggest `tremlo find`).
+- [x] **M3.28** `tremlo blast <id>` (+ `--json`).
+- [x] **M3.29** `tremlo why <id> [--at] [--window]` (+ `--json`).
+- [x] **M3.30** `tremlo pci` (+ `--json`).
+- [x] **M3.31** Friendly error for unknown ids (suggest `tremlo find`).
 
 ### 3H. Tests (`tests/test_queries.py`)
-- [ ] **M3.32** Blast radius of `sg-payments` includes `payments`, `checkout`, `storefront`.
-- [ ] **M3.33** Root cause of `checkout` ranks `chg-0412` first.
-- [ ] **M3.34** Root cause respects the window (older changes excluded).
-- [ ] **M3.35** PCI scope includes `payments`, `payments-db`, `sg-db`.
-- [ ] **M3.36** PCI scope excludes `catalog`.
-- [ ] **M3.37** Every result has non-empty `cypher` and `paths`.
+- [x] **M3.32** Blast radius of `sg-payments` includes `payments`, `checkout`, `storefront`.
+- [x] **M3.33** Root cause of `checkout` ranks `chg-0412` first.
+- [x] **M3.34** Root cause respects the window (older changes excluded).
+- [x] **M3.35** PCI scope includes `payments`, `payments-db`, `sg-db`.
+- [x] **M3.36** PCI scope excludes `catalog`.
+- [x] **M3.37** Every result has non-empty `cypher` and `paths`.
 
 **Gate M3:** blast/why/pci correct with paths + Cypher; `chg-0412` is #1; tests pass.
 

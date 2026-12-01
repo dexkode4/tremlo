@@ -1,6 +1,8 @@
 """CLI entry point: `tremlo ...` or `python -m tremlo ...`."""
 from pathlib import Path
 
+import json
+
 import typer
 from rich.console import Console
 
@@ -14,6 +16,40 @@ app = typer.Typer(
 console = Console()
 
 DB_OPTION = typer.Option(config.DB_PATH, "--db", help="Path to the Relate .rl store.")
+
+
+JSON_OPTION = typer.Option(False, "--json", help="Print machine-readable JSON instead of tables.")
+
+
+def _open_store(db: Path):
+    """Open the store read-only, or exit with a helpful message."""
+    from tremlo import graph
+
+    if not db.exists():
+        console.print(f"[red]error:[/red] no store at {db}. Run: tremlo ingest sample-infra/ --reset")
+        raise typer.Exit(1)
+    return graph.database(db, read_only=True)
+
+
+def _run_query(db: Path, as_json: bool, run, printer) -> None:
+    """Run `run(conn)`, then print JSON or call `printer(console, result)`."""
+    from tremlo.queries import NodeNotFound
+
+    try:
+        with _open_store(db) as conn:
+            result = run(conn)
+    except NodeNotFound as exc:
+        console.print(f"[red]error:[/red] no node with id '{exc.node_id}'.")
+        if exc.suggestions:
+            console.print(f"Did you mean: {', '.join(exc.suggestions)}?")
+        raise typer.Exit(1)
+    except ValueError as exc:
+        console.print(f"[red]error:[/red] {exc}")
+        raise typer.Exit(2)
+    if as_json:
+        typer.echo(json.dumps(result.to_dict(), indent=2))
+    else:
+        printer(console, result)
 
 
 @app.callback()
@@ -60,6 +96,40 @@ def stats(db: Path = DB_OPTION) -> None:
         totals = graph.stats(conn)
     render.print_stats(console, totals["nodes"], totals["edges"])
     console.print(f"Store: {db}")
+
+
+@app.command()
+def blast(
+    node: str = typer.Argument(..., help="Node id, e.g. sg-payments."),
+    db: Path = DB_OPTION,
+    as_json: bool = JSON_OPTION,
+) -> None:
+    """What breaks if I change this? (everything that depends on it)"""
+    from tremlo import queries, render
+
+    _run_query(db, as_json, lambda c: queries.blast_radius(c, node), render.print_blast)
+
+
+@app.command()
+def why(
+    node: str = typer.Argument(..., help="Failing node id, e.g. checkout."),
+    at: str = typer.Option(None, "--at", help="Time of the failure, ISO-8601 (default: the stored incident time)."),
+    window: str = typer.Option("24h", "--window", help="How far back to look: 30m, 24h, 3d."),
+    db: Path = DB_OPTION,
+    as_json: bool = JSON_OPTION,
+) -> None:
+    """Why is this failing? Recent changes to it or its dependencies, most suspect first."""
+    from tremlo import queries, render
+
+    _run_query(db, as_json, lambda c: queries.root_cause(c, node, at=at, window=window), render.print_why)
+
+
+@app.command()
+def pci(db: Path = DB_OPTION, as_json: bool = JSON_OPTION) -> None:
+    """What is in PCI scope, and why?"""
+    from tremlo import queries, render
+
+    _run_query(db, as_json, queries.pci_scope, render.print_pci)
 
 
 if __name__ == "__main__":
