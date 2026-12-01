@@ -171,3 +171,43 @@ def print_pci(console: Console, result) -> None:
             branch.add(line)
     console.print(tree)
     print_cypher(console, result.cypher)
+
+
+# --- search --------------------------------------------------------------------
+
+
+def print_resolution(console: Console, resolution) -> None:
+    """Say how free text became a node (nothing is printed for an exact id)."""
+    if resolution.via == "id":
+        return
+    how = "fuzzy match" if resolution.fuzzy else "text match"
+    line = Text.assemble(
+        ("Resolved ", "dim"),
+        (f"'{resolution.text}'", "dim italic"),
+        (" → ", "dim"),
+        (resolution.id, f"bold {LABEL_STYLES.get(resolution.label, '')}"),
+        (f" ({resolution.label}, {how})", "dim"),
+    )
+    console.print(line)
+    if resolution.alternatives:
+        console.print(f"[dim]Also close: {', '.join(resolution.alternatives)}. Use the exact id to be sure.[/dim]")
+    console.print()
+
+
+def print_find(console: Console, result) -> None:
+    extra = result.extra
+    console.print(Text.assemble(("Matches for ", "bold"), (f"'{extra['query']}'", "bold italic")))
+    note = f"searched: {extra['terms']}" + ("  (fuzzy: no exact matches)" if extra["fuzzy"] else "")
+    console.print(f"[dim]{note}[/dim]")
+    if not result.answer_nodes:
+        console.print("No matches. Try a node name (checkout, payments-db) or a word like 'database' or 'firewall'.")
+    else:
+        table = Table()
+        for col in ("#", "Node", "Type", "Kind", "Score"):
+            table.add_column(col, justify="right" if col in {"#", "Score"} else "left")
+        for hit in result.answer_nodes:
+            table.add_row(
+                str(hit["rank"]), _name(result.nodes, hit["id"]), hit["label"], hit["kind"] or "", f"{hit['score']:.2f}"
+            )
+        console.print(table)
+    print_cypher(console, result.cypher)

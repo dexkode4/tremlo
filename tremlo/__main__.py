@@ -31,15 +31,24 @@ def _open_store(db: Path):
     return graph.database(db, read_only=True)
 
 
-def _run_query(db: Path, as_json: bool, run, printer) -> None:
-    """Run `run(conn)`, then print JSON or call `printer(console, result)`."""
+def _run_query(db: Path, as_json: bool, run, printer, text: str | None = None) -> None:
+    """Open the store, optionally resolve `text` to a node id, call `run(conn, node_id)`, then print.
+
+    `text` may be an exact node id or free text such as "checkout 502s".
+    """
+    from tremlo import search
     from tremlo.queries import NodeNotFound
 
+    resolution = None
     try:
         with _open_store(db) as conn:
-            result = run(conn)
+            node_id = None
+            if text is not None:
+                resolution = search.resolve(conn, text)
+                node_id = resolution.id
+            result = run(conn, node_id)
     except NodeNotFound as exc:
-        console.print(f"[red]error:[/red] no node with id '{exc.node_id}'.")
+        console.print(f"[red]error:[/red] nothing matches '{exc.node_id}' (not a node id, and no text match).")
         if exc.suggestions:
             console.print(f"Did you mean: {', '.join(exc.suggestions)}?")
         raise typer.Exit(1)
@@ -47,8 +56,15 @@ def _run_query(db: Path, as_json: bool, run, printer) -> None:
         console.print(f"[red]error:[/red] {exc}")
         raise typer.Exit(2)
     if as_json:
-        typer.echo(json.dumps(result.to_dict(), indent=2))
+        data = result.to_dict()
+        if resolution is not None:
+            data["extra"]["resolved"] = resolution.to_dict()
+        typer.echo(json.dumps(data, indent=2))
     else:
+        if resolution is not None:
+            from tremlo import render
+
+            render.print_resolution(console, resolution)
         printer(console, result)
 
 
@@ -99,20 +115,33 @@ def stats(db: Path = DB_OPTION) -> None:
 
 
 @app.command()
+def find(
+    text: str = typer.Argument(..., help='What to look for, e.g. "checkout 502s" or "payments firewall".'),
+    top: int = typer.Option(5, "--top", "-k", min=1, max=25, help="How many matches to show."),
+    db: Path = DB_OPTION,
+    as_json: bool = JSON_OPTION,
+) -> None:
+    """Find nodes by plain text (names and descriptions)."""
+    from tremlo import render, search
+
+    _run_query(db, as_json, lambda c, _: search.find_node(c, text, k=top), render.print_find)
+
+
+@app.command()
 def blast(
-    node: str = typer.Argument(..., help="Node id, e.g. sg-payments."),
+    node: str = typer.Argument(..., help='Node id (sg-payments) or text ("the payments firewall").'),
     db: Path = DB_OPTION,
     as_json: bool = JSON_OPTION,
 ) -> None:
     """What breaks if I change this? (everything that depends on it)"""
     from tremlo import queries, render
 
-    _run_query(db, as_json, lambda c: queries.blast_radius(c, node), render.print_blast)
+    _run_query(db, as_json, lambda c, nid: queries.blast_radius(c, nid), render.print_blast, text=node)
 
 
 @app.command()
 def why(
-    node: str = typer.Argument(..., help="Failing node id, e.g. checkout."),
+    node: str = typer.Argument(..., help='Failing node id (checkout) or text ("checkout 502s").'),
     at: str = typer.Option(None, "--at", help="Time of the failure, ISO-8601 (default: the stored incident time)."),
     window: str = typer.Option("24h", "--window", help="How far back to look: 30m, 24h, 3d."),
     db: Path = DB_OPTION,
@@ -121,7 +150,9 @@ def why(
     """Why is this failing? Recent changes to it or its dependencies, most suspect first."""
     from tremlo import queries, render
 
-    _run_query(db, as_json, lambda c: queries.root_cause(c, node, at=at, window=window), render.print_why)
+    _run_query(
+        db, as_json, lambda c, nid: queries.root_cause(c, nid, at=at, window=window), render.print_why, text=node
+    )
 
 
 @app.command()
@@ -129,7 +160,7 @@ def pci(db: Path = DB_OPTION, as_json: bool = JSON_OPTION) -> None:
     """What is in PCI scope, and why?"""
     from tremlo import queries, render
 
-    _run_query(db, as_json, queries.pci_scope, render.print_pci)
+    _run_query(db, as_json, lambda c, _: queries.pci_scope(c), render.print_pci)
 
 
 if __name__ == "__main__":

@@ -261,16 +261,16 @@ Goal: verify the real Relate API before writing any project code. Everything lea
 
 ## Milestone 4 — Search ★ (Day 6 · Dec 6)
 
-- [ ] **M4.1** `search.find_node(text, k=5)` using the full-text index; return `(node, score)`.
-- [ ] **M4.2** Normalize query text (lowercase, strip punctuation, drop noise words like "502s", "is", "throwing").
-- [ ] **M4.3** Improve node `description`s so "checkout 502s" and "payments firewall" match well.
-- [ ] **M4.4** Add simple synonyms (`firewall`→`security group`, `db`→`database`) if needed.
-- [ ] **M4.5** Tie-break by label preference (Service > DataStore > Resource) for incident phrasing.
-- [ ] **M4.6** `tremlo find "<text>"` CLI with score table.
-- [ ] **M4.7** `resolve(id_or_text)` — exact id first, else top-1 search hit (print "Resolved 'x' → checkout").
-- [ ] **M4.8** Use `resolve` in `blast` and `why`.
-- [ ] **M4.9** Test: `find "checkout 502s"` → `checkout` top-1.
-- [ ] **M4.10** Test: `find "payments firewall"` → `sg-payments` in top-3.
+- [x] **M4.1** `search.find_node(text, k=5)` using the full-text index; return `(node, score)`.
+- [x] **M4.2** Normalize query text (lowercase, strip punctuation, drop noise words like "502s", "is", "throwing").
+- [x] **M4.3** Improve node `description`s so "checkout 502s" and "payments firewall" match well. *(done in the scoring instead: the existing descriptions already contain the key words; see M4.5 and the coverage factor)*
+- [x] **M4.4** Add simple synonyms (`firewall`→`security group`, `db`→`database`) if needed.
+- [x] **M4.5** Tie-break by label preference (Service > DataStore > Resource) for incident phrasing.
+- [x] **M4.6** `tremlo find "<text>"` CLI with score table.
+- [x] **M4.7** `resolve(id_or_text)` — exact id first, else top-1 search hit (print "Resolved 'x' → checkout").
+- [x] **M4.8** Use `resolve` in `blast` and `why`.
+- [x] **M4.9** Test: `find "checkout 502s"` → `checkout` top-1.
+- [x] **M4.10** Test: `find "payments firewall"` → `sg-payments` in top-3.
 - [ ] **M4.11** ☆ Vector search with precomputed embeddings stored on nodes (only if M0.31 says practical).
 
 **Gate M4:** `tremlo find "checkout 502s"` returns `checkout` #1; `why`/`blast` accept free text.
