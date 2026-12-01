@@ -1,0 +1,43 @@
+# Conventions (hostnames, tremlo.io/* annotations): see ../CONVENTIONS.md
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: storefront
+  namespace: default
+  labels:
+    app: storefront
+    team: web
+  annotations:
+    tremlo.io/security-group: "sg-app"
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: storefront
+  template:
+    metadata:
+      labels:
+        app: storefront
+    spec:
+      containers:
+        - name: storefront
+          image: registry.example.com/storefront:3.2.0
+          ports:
+            - containerPort: 8080
+          env:
+            - name: CHECKOUT_URL
+              value: "http://checkout.default.svc:8080"
+            - name: CATALOG_URL
+              value: "http://catalog.default.svc:8080"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: storefront
+  namespace: default
+spec:
+  selector:
+    app: storefront
+  ports:
+    - port: 8080
+      targetPort: 8080

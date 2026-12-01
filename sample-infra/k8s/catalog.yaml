@@ -1,0 +1,44 @@
+# Conventions (hostnames, tremlo.io/* annotations): see ../CONVENTIONS.md
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalog
+  namespace: default
+  labels:
+    app: catalog
+    team: catalog
+  annotations:
+    tremlo.io/security-group: "sg-app"
+    tremlo.io/access: "catalog-db=rw"
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: catalog
+  template:
+    metadata:
+      labels:
+        app: catalog
+    spec:
+      containers:
+        - name: catalog
+          image: registry.example.com/catalog:2.8.1
+          ports:
+            - containerPort: 8080
+          env:
+            - name: CATALOG_DB_HOST
+              value: "catalog-db.internal.example.com"
+            - name: ASSETS_BUCKET
+              value: "s3-assets.s3.amazonaws.com"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalog
+  namespace: default
+spec:
+  selector:
+    app: catalog
+  ports:
+    - port: 8080
+      targetPort: 8080

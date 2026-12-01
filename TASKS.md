@@ -1,0 +1,425 @@
+# Tremlo — Task Breakdown
+
+> Derived from [DESIGN.md](DESIGN.md). Each task is sized to roughly 10–30 minutes and has a single, checkable outcome.
+> Work milestone by milestone. Don't start the next milestone until its **Gate** passes.
+
+**Calendar assumption:** Day 1 = Tue Dec 1, 2026 · Deadline = Fri Dec 11, 2026, 6:00 PM PST.
+
+**Legend:** `[ ]` todo · `★` must-have (M0–M5) · `◇` nice-to-have (M6) · `☆` stretch · Task IDs are `M<milestone>.<n>`.
+
+---
+
+## Milestone 0 — Relate spike ★ (Day 1 · Dec 1)
+
+Goal: verify the real Relate API before writing any project code. Everything learned goes in `docs/relate-notes.md`.
+
+### 0A. Environment
+- [x] **M0.1** Confirm Python ≥ 3.10 is installed (`python3 --version`).
+- [x] **M0.2** Create a throwaway `spike/` folder outside the package (gitignored later).
+- [x] **M0.3** Create and activate a virtualenv (`python3 -m venv .venv`).
+- [x] **M0.4** `pip install relate-db`; record the installed version.
+- [x] **M0.5** Confirm the `relate` CLI binary is on PATH (`relate --help`); save its help output.
+
+### 0B. Read the docs
+- [x] **M0.6** Read https://relatedb.ai/docs quickstart; note how to open/create a single-file DB.
+- [x] **M0.7** Note the Python API for: open, close, run query, parameters, transactions.
+- [x] **M0.8** Note the supported Cypher subset page (MERGE, OPTIONAL MATCH, collect, variable-length paths).
+- [x] **M0.9** Note full-text index creation + query syntax.
+- [x] **M0.10** Note vector index syntax and whether it needs an external embedding model.
+- [x] **M0.11** Note MCP server flags (`serve --mcp stdio --database --read-only`).
+- [x] **M0.12** Note whether a WASM build exists and whether it can open a `.rl` file.
+
+### 0C. Persistence spike (`spike/spike.py`)
+- [x] **M0.13** Write code that creates `spike.rl`.
+- [x] **M0.14** Create node `(:Service {id:'a', name:'a'})`.
+- [x] **M0.15** Create node `(:DataStore {id:'b', name:'b'})`.
+- [x] **M0.16** Create edge `(a)-[:DEPENDS_ON]->(b)`.
+- [x] **M0.17** Close the DB handle cleanly.
+- [x] **M0.18** Reopen `spike.rl` in a fresh process and `MATCH` the edge back — confirm persistence.
+- [x] **M0.19** Test `MERGE` on `id` twice → confirm no duplicate node (idempotency).
+- [x] **M0.20** Test a parameterized query (`$id`).
+
+### 0D. Cypher capability checks
+- [x] **M0.21** Add a 4-node chain a→b→c→d; run `MATCH p=(x)-[:DEPENDS_ON*1..5]->(y)`; confirm it works.
+- [x] **M0.22** Test `*0..6` (zero-length) paths.
+- [x] **M0.23** Test multi-type rel pattern `[:DEPENDS_ON|READS_FROM|WRITES_TO*1..6]`.
+- [x] **M0.24** Test reverse direction `<-[...*1..6]-`.
+- [x] **M0.25** Test returning a path `p` — record how nodes/rels in a path are exposed in Python.
+- [x] **M0.26** Test `length(p)`, `ORDER BY`, `collect(DISTINCT ...)`, `OPTIONAL MATCH`.
+- [x] **M0.27** Test string comparison on ISO timestamps (`c.ts >= $since`).
+- [x] **M0.28** Test unique constraint creation on `id`.
+- [x] **M0.29** If var-length paths fail → write a tiny iterative 1-hop BFS fallback and note it. *(not needed: var-length paths work)*
+
+### 0E. Search & MCP checks
+- [x] **M0.30** Create a full-text index on `name` + `description`; query it; record score field.
+- [x] **M0.31** Try a vector index with a tiny hand-written embedding; record whether it's practical offline.
+- [x] **M0.32** Start `relate serve --mcp stdio --database spike.rl --read-only`; confirm it launches.
+- [x] **M0.33** Confirm a write query is rejected in read-only mode.
+
+### 0F. Record findings
+- [x] **M0.34** Create `docs/relate-notes.md` with sections: Install, Python API, Cypher support, Search, MCP, WASM, Gotchas.
+- [x] **M0.35** Paste working snippets for each verified feature.
+- [x] **M0.36** List every deviation from DESIGN.md code sketches and the chosen adaptation.
+
+**Gate M0:** spike.rl round-trips; var-length path works (or fallback chosen); search syntax confirmed; notes written.
+
+---
+
+## Milestone 1 — Scaffold + sample infra ★ (Day 1–2 · Dec 1–2)
+
+### 1A. Repo scaffold
+- [x] **M1.1** `git init`; create `.gitignore` (`.venv/`, `__pycache__/`, `.env`, `spike/`, `*.pyc`, `.pytest_cache/`).
+- [x] **M1.2** Create `.env.example` with `LLM_PROVIDER=anthropic`, `LLM_MODEL=`, `ANTHROPIC_API_KEY=`.
+- [x] **M1.3** Create `pyproject.toml`: name, version, Python ≥3.10, deps (`relate-db`, `typer`, `rich`, `pyyaml`).
+- [x] **M1.4** Add optional extras: `agent` (LLM SDK), `dev` (`pytest`).
+- [x] **M1.5** Add console script `tremlo = tremlo.__main__:app`.
+- [x] **M1.6** Create package dirs: `tremlo/`, `tremlo/ingest/`, `tests/`, `data/`, `web/`, `mcp/`, `docs/`.
+- [x] **M1.7** Create empty modules: `__init__.py`, `__main__.py`, `config.py`, `graph.py`, `queries.py`, `search.py`, `agent.py`, `render.py`, `export.py`.
+- [x] **M1.8** Create empty ingesters: `ingest/__init__.py`, `terraform.py`, `kubernetes.py`, `github_actions.py`, `changes.py`.
+- [x] **M1.9** Write a minimal Typer `app` with a `version` command.
+- [x] **M1.10** `pip install -e .[dev]`; confirm `tremlo version` runs.
+- [x] **M1.11** Write `config.py`: repo root, default DB path `data/tremlo.rl`, sample dir, `.env` loading.
+- [x] **M1.12** Create `Makefile` targets: `install`, `ingest`, `demo`, `test`, `export`, `clean` (stubs ok).
+- [x] **M1.13** Create placeholder `README.md` with the section headings from DESIGN §12.
+
+### 1B. Sample infra — Terraform (`sample-infra/terraform/terraform.tfstate.json`)
+- [x] **M1.14** Write the state skeleton in `terraform show -json` shape (`values.root_module.resources[]`).
+- [x] **M1.15** Add `vpc-main`.
+- [x] **M1.16** Add `subnet-private-a` (10.0.1.0/24), `subnet-private-b` (10.0.2.0/24), `subnet-public-a`, each with `vpc_id`.
+- [x] **M1.17** Add `sg-alb`, `sg-app`, `sg-payments`, `sg-db` with `vpc_id` + ingress rules.
+- [x] **M1.18** Set `sg-payments` ingress to post-change value `10.0.2.0/24` (the planted break).
+- [x] **M1.19** Add `alb-public` referencing `sg-alb` + `subnet-public-a`.
+- [x] **M1.20** Add `iam-role-checkout`, `iam-role-payments`.
+- [x] **M1.21** Add `s3-assets`.
+- [x] **M1.22** Add `rds-payments` (payments-db) → `sg-db`, private subnets; tag `classification=pci`.
+- [x] **M1.23** Add `rds-orders` (tag `pii`), `rds-catalog` (tag `internal`).
+- [x] **M1.24** Add `elasticache-redis` → `sg-app`.
+- [x] **M1.25** Add `eks-cluster` → private subnets, `sg-app`.
+- [x] **M1.26** Add `depends_on` arrays where helpful; validate JSON parses.
+
+### 1C. Sample infra — Kubernetes (`sample-infra/k8s/*.yaml`)
+- [x] **M1.27** Decide naming convention for hostnames (e.g. `payments.default.svc`, DB endpoints matching TF addresses); note it in the file header.
+- [x] **M1.28** `storefront.yaml` — Deployment + Service; env `CHECKOUT_URL`, `CATALOG_URL`.
+- [x] **M1.29** `checkout.yaml` — env `PAYMENTS_URL`, `AUTH_URL`, `ORDERS_DB_HOST`, `REDIS_HOST`; annotation `tremlo.io/security-group: sg-app`.
+- [x] **M1.30** `payments.yaml` — env `PAYMENTS_DB_HOST`; annotation `tremlo.io/security-group: sg-payments`.
+- [x] **M1.31** `catalog.yaml` — env `CATALOG_DB_HOST`.
+- [x] **M1.32** `auth.yaml` — minimal deps; replicas field set.
+- [x] **M1.33** `notifications.yaml` — env `ORDERS_DB_HOST` (read-only access marker, e.g. annotation `tremlo.io/access: read`).
+- [x] **M1.34** Add `owner_team`, `image`, `replicas`, `namespace` to every Deployment.
+- [x] **M1.35** Decide + document how READS_FROM vs WRITES_TO is encoded (annotation or env suffix).
+- [x] **M1.36** Validate every YAML file parses (`python -c "import yaml..."`).
+
+### 1D. Sample infra — GitHub Actions (`sample-infra/.github/workflows/`)
+- [x] **M1.37** `deploy-checkout.yml` — `paths:` filter + `kubectl set image deployment/checkout ...`.
+- [x] **M1.38** `deploy-payments.yml` — same pattern for payments.
+- [x] **M1.39** `deploy-catalog.yml` — same pattern for catalog.
+- [x] **M1.40** `terraform-apply.yml` — `paths: terraform/**`, runs `terraform apply`.
+- [x] **M1.41** Confirm these live under `sample-infra/` and won't be picked up as the repo's own CI.
+
+### 1E. Sample infra — Changes (`sample-infra/changes.json`)
+- [x] **M1.42** Define schema: `id`, `ts`, `author`, `summary`, `pr`, `pipeline`, `modifies[]`.
+- [x] **M1.43** Pick a fixed incident time (e.g. `2026-11-30T14:00:00Z`) and record it in the file/README.
+- [x] **M1.44** Add culprit `chg-0412`: "Tighten sg-payments ingress to 10.0.2.0/24", via `terraform-apply`, modifies `sg-payments`, 2h before incident.
+- [x] **M1.45** Add decoy: catalog image bump (via `deploy-catalog`).
+- [x] **M1.46** Add decoy: notifications config change.
+- [x] **M1.47** Add decoy: auth replica scale-up.
+- [x] **M1.48** Add decoy: README-only pipeline run.
+- [x] **M1.49** Add 2–3 older changes (>24h) so the time window is exercised.
+- [x] **M1.50** Sanity-check: walking checkout→payments→sg-payments by hand reaches chg-0412.
+
+**Gate M1:** layout matches DESIGN §6; `pip install -e .` works; sample-infra complete with planted incident.
+
+---
+
+## Milestone 2 — Ingestion ★ (Day 3–4 · Dec 3–4)
+
+### 2A. Graph layer (`tremlo/graph.py`)
+- [x] **M2.1** `open_db(path, reset=False)` — create/open `.rl`; delete file first when `reset`.
+- [x] **M2.2** Context manager / close helper so files are always flushed.
+- [x] **M2.3** `ensure_schema(db)` — unique `id` constraints per label (or global, per M0 notes).
+- [x] **M2.4** Create full-text index on `name` + `description` for Service/Resource/DataStore.
+- [x] **M2.5** `upsert_node(tx, label, id, props)` using `MERGE (n:Label {id:$id}) SET n += $props`.
+- [x] **M2.6** `upsert_edge(tx, from_id, rel_type, to_id, props=None)` using MERGE.
+- [x] **M2.7** Whitelist allowed labels/rel types to prevent Cypher injection via string formatting.
+- [x] **M2.8** `run_read(db, cypher, params)` helper returning plain dicts.
+- [x] **M2.9** `stats(db)` — counts of nodes per label and edges per type.
+
+### 2B. Common ingest pieces
+- [x] **M2.10** Define a tiny `NodeSpec` / `EdgeSpec` dataclass (or dicts) shared by ingesters.
+- [x] **M2.11** Ensure every node gets `id`, `name`, `kind`, `description`, `source`.
+- [x] **M2.12** Write a helper that generates a one-sentence `description` per node type.
+
+### 2C. Terraform ingester
+- [x] **M2.13** Load state JSON and iterate `resources[]`.
+- [x] **M2.14** Map resource `type` → label (`aws_db_instance`/`aws_elasticache_*` → `DataStore`, else `Resource`).
+- [x] **M2.15** Extract props: `provider`, `type`, `env`, `engine`, `classification`.
+- [x] **M2.16** Build `id` from resource name (e.g. `sg-payments`, `payments-db`).
+- [x] **M2.17** Emit `DEPENDS_ON` from `depends_on`.
+- [x] **M2.18** Emit `DEPENDS_ON` from attribute refs: `vpc_id`, `security_groups`/`vpc_security_group_ids`, `subnet_ids`.
+- [x] **M2.19** Build an endpoint→id map (DB/redis hostnames) for the K8s ingester to use.
+
+### 2D. Kubernetes ingester
+- [x] **M2.20** Load all YAML docs in `k8s/` (multi-doc files supported).
+- [x] **M2.21** Each Deployment → `Service` node with `namespace`, `replicas`, `image`, `owner_team`.
+- [x] **M2.22** Build service hostname→id map from K8s `Service` objects / selectors.
+- [x] **M2.23** Scan env values; match against service hostnames → `DEPENDS_ON`.
+- [x] **M2.24** Match env values against TF endpoint map → `READS_FROM` / `WRITES_TO` per M1.35 convention.
+- [x] **M2.25** Parse `tremlo.io/security-group` annotation → `DEPENDS_ON` Resource.
+- [x] **M2.26** Add `payments → payments-db` and `catalog → catalog-db` edges via env (verify).
+- [x] **M2.27** Optional: `Service → eks-cluster` `DEPENDS_ON`.
+
+### 2E. GitHub Actions ingester
+- [x] **M2.28** Load each workflow YAML → `Pipeline` node (`trigger`, `repo`).
+- [x] **M2.29** Regex `kubectl set image deployment/<name>` → `DEPLOYS` Service.
+- [x] **M2.30** `terraform apply` workflows → `DEPLOYS` relevant Resources (or all TF resources; document choice).
+
+### 2F. Changes ingester
+- [x] **M2.31** Load `changes.json` → `Change` nodes (`ts`, `author`, `summary`, `pr`).
+- [x] **M2.32** Emit `MODIFIES` to each id in `modifies[]`; warn on unknown ids.
+- [x] **M2.33** Emit `PRODUCED_BY` → Pipeline when `pipeline` set.
+
+### 2G. Orchestration + CLI
+- [x] **M2.34** `ingest.run_all(sample_dir, db)` — run TF → K8s → GHA → changes in order (deps between maps).
+- [x] **M2.35** Wrap each source in its own transaction.
+- [x] **M2.36** Return stats; print a `rich` table of nodes/edges per type.
+- [x] **M2.37** Wire `tremlo ingest <dir> [--db] [--reset]` command.
+- [x] **M2.38** Wire `tremlo stats` command.
+- [x] **M2.39** Run ingest; eyeball counts (~40 nodes).
+- [x] **M2.40** Run ingest twice without `--reset`; confirm counts unchanged.
+
+### 2H. Tests (`tests/test_ingest.py`)
+- [x] **M2.41** Pytest fixture: build a temp `.rl` from `sample-infra/` (`tmp_path`).
+- [x] **M2.42** Test node counts per label.
+- [x] **M2.43** Test edge counts per type.
+- [x] **M2.44** Test idempotency (ingest twice → same counts).
+- [x] **M2.45** Test key edges: `checkout→payments`, `payments→sg-payments`, `payments→payments-db`.
+- [x] **M2.46** Test `chg-0412 -MODIFIES-> sg-payments` exists.
+- [x] **M2.47** Commit the generated `data/tremlo.rl`. *(generated and not git-ignored; the actual `git commit` is left to you)*
+
+**Gate M2:** `tremlo ingest sample-infra/ --reset` builds the DB; ~40 nodes; idempotent; tests pass.
+
+---
+
+## Milestone 3 — Core queries + CLI ★ (Day 5 · Dec 5)
+
+### 3A. Result shape
+- [ ] **M3.1** Define `QueryResult` dataclass: `answer_nodes`, `paths`, `cypher`, `params`, `extra`.
+- [ ] **M3.2** Define `Hop = (node, rel_type, node)` and a path-from-Relate converter (per M0.25).
+- [ ] **M3.3** `to_json()` on results for `--json`.
+
+### 3B. Blast radius (`queries.blast_radius`)
+- [ ] **M3.4** Write the reverse var-length Cypher from DESIGN §10.1.
+- [ ] **M3.5** Dedupe affected nodes; keep the shortest path per node.
+- [ ] **M3.6** Second query: pipelines that `DEPLOYS` any affected service.
+- [ ] **M3.7** Flag affected PCI datastores and services touching one.
+- [ ] **M3.8** Python BFS fallback if var-length unsupported (only if M0.29 triggered).
+
+### 3C. Root cause (`queries.root_cause`)
+- [ ] **M3.9** Parse `--at` (default: incident time or now) and `--window` (`24h`, `72h`, `30m`).
+- [ ] **M3.10** Compute `$since` ISO string.
+- [ ] **M3.11** Write the outbound `*0..6` + `MODIFIES` Cypher from DESIGN §10.2.
+- [ ] **M3.12** Also filter `c.ts <= $at`.
+- [ ] **M3.13** Implement score: hop distance weight + recency weight + type weight (security group/network ×N).
+- [ ] **M3.14** Dedupe changes; keep best path per change; sort by score.
+- [ ] **M3.15** Verify `why checkout` → `chg-0412` #1 via `checkout → payments → sg-payments`.
+
+### 3D. PCI scope (`queries.pci_scope`)
+- [ ] **M3.16** Write the Cypher from DESIGN §10.3.
+- [ ] **M3.17** Flatten into a list of in-scope nodes, each with the path + reason ("consumer of", "infra of").
+- [ ] **M3.18** Include the PCI datastore itself with reason "classified pci".
+- [ ] **M3.19** Optional: materialize `IN_SCOPE_OF` edges to a `Control` node (behind a flag).
+
+### 3E. Helpers
+- [ ] **M3.20** `neighbors(id, depth)` — both directions, returns nodes + edges.
+- [ ] **M3.21** `get_node(id)` — exact lookup; clear error when not found.
+
+### 3F. Rendering (`tremlo/render.py`)
+- [ ] **M3.22** `format_path(path)` → `checkout ─DEPENDS_ON→ payments ─DEPENDS_ON→ sg-payments`.
+- [ ] **M3.23** Rich table for blast radius (node, label, hops, PCI flag).
+- [ ] **M3.24** Rich table for root cause (rank, change id, summary, ts, target, hops, score).
+- [ ] **M3.25** Rich tree for PCI scope grouped by reason.
+- [ ] **M3.26** Dim panel showing the Cypher used.
+- [ ] **M3.27** Color by label consistently (shared palette with web view).
+
+### 3G. CLI commands
+- [ ] **M3.28** `tremlo blast <id>` (+ `--json`).
+- [ ] **M3.29** `tremlo why <id> [--at] [--window]` (+ `--json`).
+- [ ] **M3.30** `tremlo pci` (+ `--json`).
+- [ ] **M3.31** Friendly error for unknown ids (suggest `tremlo find`).
+
+### 3H. Tests (`tests/test_queries.py`)
+- [ ] **M3.32** Blast radius of `sg-payments` includes `payments`, `checkout`, `storefront`.
+- [ ] **M3.33** Root cause of `checkout` ranks `chg-0412` first.
+- [ ] **M3.34** Root cause respects the window (older changes excluded).
+- [ ] **M3.35** PCI scope includes `payments`, `payments-db`, `sg-db`.
+- [ ] **M3.36** PCI scope excludes `catalog`.
+- [ ] **M3.37** Every result has non-empty `cypher` and `paths`.
+
+**Gate M3:** blast/why/pci correct with paths + Cypher; `chg-0412` is #1; tests pass.
+
+---
+
+## Milestone 4 — Search ★ (Day 6 · Dec 6)
+
+- [ ] **M4.1** `search.find_node(text, k=5)` using the full-text index; return `(node, score)`.
+- [ ] **M4.2** Normalize query text (lowercase, strip punctuation, drop noise words like "502s", "is", "throwing").
+- [ ] **M4.3** Improve node `description`s so "checkout 502s" and "payments firewall" match well.
+- [ ] **M4.4** Add simple synonyms (`firewall`→`security group`, `db`→`database`) if needed.
+- [ ] **M4.5** Tie-break by label preference (Service > DataStore > Resource) for incident phrasing.
+- [ ] **M4.6** `tremlo find "<text>"` CLI with score table.
+- [ ] **M4.7** `resolve(id_or_text)` — exact id first, else top-1 search hit (print "Resolved 'x' → checkout").
+- [ ] **M4.8** Use `resolve` in `blast` and `why`.
+- [ ] **M4.9** Test: `find "checkout 502s"` → `checkout` top-1.
+- [ ] **M4.10** Test: `find "payments firewall"` → `sg-payments` in top-3.
+- [ ] **M4.11** ☆ Vector search with precomputed embeddings stored on nodes (only if M0.31 says practical).
+
+**Gate M4:** `tremlo find "checkout 502s"` returns `checkout` #1; `why`/`blast` accept free text.
+
+---
+
+## Milestone 5 — Agent ★ (Day 6–7 · Dec 6–7)
+
+### 5A. Config
+- [ ] **M5.1** Read `LLM_PROVIDER`, `LLM_MODEL`, API key from env/.env in `config.py`.
+- [ ] **M5.2** Pick and document the default model (Anthropic).
+- [ ] **M5.3** Lazy-import the LLM SDK so core install doesn't need it.
+
+### 5B. Tools
+- [ ] **M5.4** JSON-schema tool def: `find_node(text)`.
+- [ ] **M5.5** Tool def: `blast_radius(id)`.
+- [ ] **M5.6** Tool def: `root_cause(id, at?, window?)`.
+- [ ] **M5.7** Tool def: `pci_scope()`.
+- [ ] **M5.8** Tool def: `neighbors(id, depth)`.
+- [ ] **M5.9** Tool def: `run_cypher(query)`.
+- [ ] **M5.10** Read-only guard for `run_cypher`: reject `CREATE|MERGE|SET|DELETE|REMOVE|DROP|LOAD` (case-insensitive, outside strings).
+- [ ] **M5.11** Truncate large tool outputs before sending to the model.
+
+### 5C. Loop
+- [ ] **M5.12** Write system prompt: answer only from tool results, always cite the path, say when unsure.
+- [ ] **M5.13** Implement tool-calling loop with max 6 tool calls.
+- [ ] **M5.14** Print each tool call (name + args) live with `rich`.
+- [ ] **M5.15** Print final answer in a panel.
+- [ ] **M5.16** Handle API errors (bad key, rate limit) with a clear message.
+
+### 5D. CLI + fallback
+- [ ] **M5.17** `tremlo ask "<question>"` command.
+- [ ] **M5.18** No key → explain how to set it, then suggest the deterministic equivalent (e.g. `tremlo why "checkout 502s"`).
+- [ ] **M5.19** Manual test: "checkout is throwing 502s, what changed?" → names `chg-0412` with path.
+- [ ] **M5.20** Manual test: "what breaks if I change sg-payments?"
+- [ ] **M5.21** Manual test: "what's in PCI scope?"
+- [ ] **M5.22** Unit test: `run_cypher` guard rejects write clauses.
+- [ ] **M5.23** Unit test: no-key path exits cleanly with suggestion.
+
+**Gate M5:** `tremlo ask` names `chg-0412` with path; graceful no-key fallback.
+
+---
+
+## Milestone 6 — Web view + MCP ◇ (Day 8 · Dec 8)
+
+### 6A. Export (`tremlo/export.py`)
+- [ ] **M6.1** Export all nodes/edges to Cytoscape JSON (`elements.nodes/edges`, with `label`, `classification`).
+- [ ] **M6.2** Precompute 3 preset results (blast `sg-payments`, why `checkout`, pci) with ordered hops into `presets`.
+- [ ] **M6.3** `tremlo export [--path-from <query>]` writes `web/graph.json`.
+
+### 6B. Web page (`web/index.html`)
+- [ ] **M6.4** Static HTML shell; load Cytoscape.js from CDN with a pinned version.
+- [ ] **M6.5** Fetch `graph.json`; render with a readable layout (e.g. `cose` / `breadthfirst`).
+- [ ] **M6.6** Style nodes by label (same palette as CLI); outline PCI nodes.
+- [ ] **M6.7** Node click → side panel with properties.
+- [ ] **M6.8** Buttons: Blast radius / Root cause / PCI scope.
+- [ ] **M6.9** "Tremor" animation: highlight hop 0, then hop 1, … with a delay and pulse.
+- [ ] **M6.10** Show path text + Cypher for the active preset.
+- [ ] **M6.11** Reset button; fade non-path nodes during a preset.
+- [ ] **M6.12** Document opening: `python -m http.server -d web` (fetch needs a server).
+- [ ] **M6.13** Add `make web` target.
+
+### 6C. MCP
+- [ ] **M6.14** Write `mcp/claude_desktop_config.example.json` with `relate serve --mcp stdio --database <ABS_PATH>/data/tremlo.rl --read-only`.
+- [ ] **M6.15** Test in Claude Desktop (or Claude Code) — run one Cypher query through MCP.
+- [ ] **M6.16** Draft README section "Use Tremlo's graph from any MCP agent" with 2 example prompts.
+
+### 6D. Stretch ☆
+- [ ] **M6.17** ☆ Try `@relate/relate-wasm` opening `tremlo.rl` in-browser (only if M0.12 is positive).
+
+**Gate M6:** export + web view show the graph and animated path for 3 presets; MCP config works.
+
+---
+
+## Milestone 7 — Docs + fresh-clone test ★ (Day 9–10 · Dec 9–10)
+
+### 7A. README
+- [ ] **M7.1** Title + one-line pitch.
+- [ ] **M7.2** "Use case": problem, audience, which relationships matter.
+- [ ] **M7.3** "How it uses Relate": mode, why this mode, graph model table, features used.
+- [ ] **M7.4** "Setup and run": prereqs, install, `make demo`, first-result commands, optional LLM key.
+- [ ] **M7.5** "Where the data lives": `data/tremlo.rl` + rebuild command.
+- [ ] **M7.6** "AI usage": build-time tools (Claude Code) + runtime provider/model + key location.
+- [ ] **M7.7** MCP section (from M6.16).
+- [ ] **M7.8** Document honest simplifications (annotations, fixed incident time, PCI rule simplified).
+- [ ] **M7.9** Record a 20-second GIF/screenshot of the web view; embed near the top.
+
+### 7B. Polish
+- [ ] **M7.10** `make demo` runs: ingest (if needed) → `why "checkout 502s"` → `blast sg-payments` → `pci`.
+- [ ] **M7.11** Check `--help` text for every command.
+- [ ] **M7.12** Run full test suite; fix failures.
+- [ ] **M7.13** Grep repo + git history for secrets/keys.
+- [ ] **M7.14** Remove dead code (`spike/` already deleted).
+- [ ] **M7.15** Add a LICENSE (e.g. MIT).
+
+### 7C. Fresh-clone test
+- [ ] **M7.16** Clone into a new directory (ideally a clean machine/container).
+- [ ] **M7.17** Follow the README only, with a timer.
+- [ ] **M7.18** Confirm first result in < 2 minutes.
+- [ ] **M7.19** Confirm everything works with no LLM key.
+- [ ] **M7.20** Fix any README gaps found; repeat once.
+
+**Gate M7:** README matches template; fresh clone → first result in < 2 min.
+
+---
+
+## Milestone 8 — Submit ★ (Day 10–11 · Dec 10–11)
+
+### 8A. Demo video (≤ 2 min, per DESIGN §14)
+- [ ] **M8.1** Prepare terminal (large font, clean prompt) and browser tab.
+- [ ] **M8.2** Rehearse script once end-to-end with a timer.
+- [ ] **M8.3** Record 0:00–0:15 problem framing.
+- [ ] **M8.4** Record 0:15–0:40 `tremlo why "checkout 502s"`.
+- [ ] **M8.5** Record 0:40–1:05 web view tremor animation.
+- [ ] **M8.6** Record 1:05–1:25 `tremlo pci`.
+- [ ] **M8.7** Record 1:25–1:45 `tremlo ask` + MCP mention.
+- [ ] **M8.8** Record 1:45–2:00 "One file. No server." outro.
+- [ ] **M8.9** Edit, check length ≤ 2:00, upload as public; copy link.
+
+### 8B. Publish
+- [ ] **M8.10** Create public GitHub repo `tremlo`; push.
+- [ ] **M8.11** Set topics `relate`, `relate-neo4j-hackathon`.
+- [ ] **M8.12** Confirm `data/tremlo.rl` is in the pushed repo.
+- [ ] **M8.13** Add video link to README.
+
+### 8C. Devpost
+- [ ] **M8.14** Write description: use case + what connects to what.
+- [ ] **M8.15** Add repo link, setup summary, video link.
+- [ ] **M8.16** List capabilities, Relate features, tools, and AI used.
+- [ ] **M8.17** Submit before **Dec 11, 6:00 PM PST** (aim for Dec 11 noon).
+
+### 8D. Final checklist (DESIGN §17)
+- [ ] **M8.18** Public repo + topics.
+- [ ] **M8.19** `data/tremlo.rl` committed.
+- [ ] **M8.20** README per template + AI usage + LLM provider/model/key location.
+- [ ] **M8.21** `.env.example` present; no secrets in history.
+- [ ] **M8.22** Demo video 1–2 min, publicly viewable.
+- [ ] **M8.23** Devpost complete.
+- [ ] **M8.24** Fresh-clone test passed.
+
+---
+
+## Cut list (if behind schedule)
+
+Cut in this order, top first:
+1. ☆ WASM in-browser query (M6.17)
+2. ☆ Vector search (M4.11)
+3. `IN_SCOPE_OF` / `Control` materialization (M3.19)
+4. Web view node side panel + fade effects (M6.7, M6.11)
+5. Entire web view → replace with a screenshot of CLI output (keep MCP)
+
+Never cut: M0, ingestion, the three core queries, README, fresh-clone test, submission.

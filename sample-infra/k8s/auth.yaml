@@ -1,0 +1,38 @@
+# Conventions (hostnames, tremlo.io/* annotations): see ../CONVENTIONS.md
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth
+  namespace: default
+  labels:
+    app: auth
+    team: platform
+  annotations:
+    tremlo.io/security-group: "sg-app"
+spec:
+  replicas: 5
+  selector:
+    matchLabels:
+      app: auth
+  template:
+    metadata:
+      labels:
+        app: auth
+    spec:
+      containers:
+        - name: auth
+          image: registry.example.com/auth:5.0.3
+          ports:
+            - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: auth
+  namespace: default
+spec:
+  selector:
+    app: auth
+  ports:
+    - port: 8080
+      targetPort: 8080

@@ -1,0 +1,408 @@
+{
+  "format_version": "1.0",
+  "terraform_version": "1.9.5",
+  "values": {
+    "root_module": {
+      "resources": [
+        {
+          "address": "aws_vpc.vpc_main",
+          "mode": "managed",
+          "type": "aws_vpc",
+          "name": "vpc-main",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "id": "vpc-main",
+            "cidr_block": "10.0.0.0/16",
+            "tags": {
+              "Name": "vpc-main",
+              "env": "prod"
+            }
+          }
+        },
+        {
+          "address": "aws_subnet.subnet_private_a",
+          "mode": "managed",
+          "type": "aws_subnet",
+          "name": "subnet-private-a",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "id": "subnet-private-a",
+            "vpc_id": "vpc-main",
+            "cidr_block": "10.0.1.0/24",
+            "availability_zone": "us-east-1a",
+            "tags": {
+              "Name": "subnet-private-a",
+              "env": "prod"
+            }
+          },
+          "depends_on": [
+            "vpc-main"
+          ]
+        },
+        {
+          "address": "aws_subnet.subnet_private_b",
+          "mode": "managed",
+          "type": "aws_subnet",
+          "name": "subnet-private-b",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "id": "subnet-private-b",
+            "vpc_id": "vpc-main",
+            "cidr_block": "10.0.2.0/24",
+            "availability_zone": "us-east-1b",
+            "tags": {
+              "Name": "subnet-private-b",
+              "env": "prod"
+            }
+          },
+          "depends_on": [
+            "vpc-main"
+          ]
+        },
+        {
+          "address": "aws_subnet.subnet_public_a",
+          "mode": "managed",
+          "type": "aws_subnet",
+          "name": "subnet-public-a",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "id": "subnet-public-a",
+            "vpc_id": "vpc-main",
+            "cidr_block": "10.0.0.0/24",
+            "availability_zone": "us-east-1a",
+            "tags": {
+              "Name": "subnet-public-a",
+              "env": "prod"
+            }
+          },
+          "depends_on": [
+            "vpc-main"
+          ]
+        },
+        {
+          "address": "aws_security_group.sg_alb",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "sg-alb",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "id": "sg-alb",
+            "vpc_id": "vpc-main",
+            "description": "Public load balancer ingress",
+            "ingress": [
+              {
+                "from_port": 443,
+                "to_port": 443,
+                "protocol": "tcp",
+                "cidr_blocks": [
+                  "0.0.0.0/0"
+                ]
+              }
+            ],
+            "tags": {
+              "Name": "sg-alb",
+              "env": "prod"
+            }
+          },
+          "depends_on": [
+            "vpc-main"
+          ]
+        },
+        {
+          "address": "aws_security_group.sg_app",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "sg-app",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "id": "sg-app",
+            "vpc_id": "vpc-main",
+            "description": "Application tier ingress",
+            "ingress": [
+              {
+                "from_port": 8080,
+                "to_port": 8080,
+                "protocol": "tcp",
+                "cidr_blocks": [
+                  "10.0.0.0/16"
+                ]
+              }
+            ],
+            "tags": {
+              "Name": "sg-app",
+              "env": "prod"
+            }
+          },
+          "depends_on": [
+            "vpc-main"
+          ]
+        },
+        {
+          "address": "aws_security_group.sg_payments",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "sg-payments",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "id": "sg-payments",
+            "vpc_id": "vpc-main",
+            "description": "Payments service ingress",
+            "ingress": [
+              {
+                "from_port": 8443,
+                "to_port": 8443,
+                "protocol": "tcp",
+                "cidr_blocks": [
+                  "10.0.2.0/24"
+                ]
+              }
+            ],
+            "tags": {
+              "Name": "sg-payments",
+              "env": "prod"
+            }
+          },
+          "depends_on": [
+            "vpc-main"
+          ]
+        },
+        {
+          "address": "aws_security_group.sg_db",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "sg-db",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "id": "sg-db",
+            "vpc_id": "vpc-main",
+            "description": "Database tier ingress",
+            "ingress": [
+              {
+                "from_port": 5432,
+                "to_port": 5432,
+                "protocol": "tcp",
+                "cidr_blocks": [
+                  "10.0.0.0/16"
+                ]
+              }
+            ],
+            "tags": {
+              "Name": "sg-db",
+              "env": "prod"
+            }
+          },
+          "depends_on": [
+            "vpc-main"
+          ]
+        },
+        {
+          "address": "aws_lb.alb_public",
+          "mode": "managed",
+          "type": "aws_lb",
+          "name": "alb-public",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "id": "alb-public",
+            "load_balancer_type": "application",
+            "security_groups": [
+              "sg-alb"
+            ],
+            "subnets": [
+              "subnet-public-a"
+            ],
+            "dns_name": "alb-public.us-east-1.elb.example.com",
+            "tags": {
+              "Name": "alb-public",
+              "env": "prod"
+            }
+          }
+        },
+        {
+          "address": "aws_iam_role.iam_role_checkout",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "iam-role-checkout",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "id": "iam-role-checkout",
+            "description": "Runtime role for the checkout service",
+            "tags": {
+              "Name": "iam-role-checkout",
+              "env": "prod"
+            }
+          }
+        },
+        {
+          "address": "aws_iam_role.iam_role_payments",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "iam-role-payments",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "id": "iam-role-payments",
+            "description": "Runtime role for the payments service",
+            "tags": {
+              "Name": "iam-role-payments",
+              "env": "prod"
+            }
+          }
+        },
+        {
+          "address": "aws_s3_bucket.s3_assets",
+          "mode": "managed",
+          "type": "aws_s3_bucket",
+          "name": "s3-assets",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "id": "s3-assets",
+            "bucket_domain_name": "s3-assets.s3.amazonaws.com",
+            "tags": {
+              "Name": "s3-assets",
+              "env": "prod"
+            }
+          }
+        },
+        {
+          "address": "aws_eks_cluster.eks_cluster",
+          "mode": "managed",
+          "type": "aws_eks_cluster",
+          "name": "eks-cluster",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "id": "eks-cluster",
+            "subnet_ids": [
+              "subnet-private-a",
+              "subnet-private-b"
+            ],
+            "security_group_ids": [
+              "sg-app"
+            ],
+            "tags": {
+              "Name": "eks-cluster",
+              "env": "prod"
+            }
+          },
+          "depends_on": [
+            "vpc-main"
+          ]
+        },
+        {
+          "address": "aws_db_instance.payments_db",
+          "mode": "managed",
+          "type": "aws_db_instance",
+          "name": "payments-db",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "id": "payments-db",
+            "engine": "postgres",
+            "engine_version": "16.3",
+            "description": "Primary database for card and payment data",
+            "address": "payments-db.internal.example.com",
+            "port": 5432,
+            "vpc_security_group_ids": [
+              "sg-db"
+            ],
+            "subnet_ids": [
+              "subnet-private-a",
+              "subnet-private-b"
+            ],
+            "tags": {
+              "Name": "payments-db",
+              "env": "prod",
+              "classification": "pci"
+            }
+          },
+          "depends_on": [
+            "sg-db"
+          ]
+        },
+        {
+          "address": "aws_db_instance.orders_db",
+          "mode": "managed",
+          "type": "aws_db_instance",
+          "name": "orders-db",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "id": "orders-db",
+            "engine": "postgres",
+            "engine_version": "16.3",
+            "description": "Orders database holding last-4 digits and payment tokens",
+            "address": "orders-db.internal.example.com",
+            "port": 5432,
+            "vpc_security_group_ids": [
+              "sg-db"
+            ],
+            "subnet_ids": [
+              "subnet-private-a",
+              "subnet-private-b"
+            ],
+            "tags": {
+              "Name": "orders-db",
+              "env": "prod",
+              "classification": "pii"
+            }
+          },
+          "depends_on": [
+            "sg-db"
+          ]
+        },
+        {
+          "address": "aws_db_instance.catalog_db",
+          "mode": "managed",
+          "type": "aws_db_instance",
+          "name": "catalog-db",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "id": "catalog-db",
+            "engine": "postgres",
+            "engine_version": "16.3",
+            "description": "Product catalog database",
+            "address": "catalog-db.internal.example.com",
+            "port": 5432,
+            "vpc_security_group_ids": [
+              "sg-db"
+            ],
+            "subnet_ids": [
+              "subnet-private-a",
+              "subnet-private-b"
+            ],
+            "tags": {
+              "Name": "catalog-db",
+              "env": "prod",
+              "classification": "internal"
+            }
+          },
+          "depends_on": [
+            "sg-db"
+          ]
+        },
+        {
+          "address": "aws_elasticache_cluster.redis_cache",
+          "mode": "managed",
+          "type": "aws_elasticache_cluster",
+          "name": "redis-cache",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "id": "redis-cache",
+            "engine": "redis",
+            "address": "redis-cache.internal.example.com",
+            "port": 6379,
+            "security_group_ids": [
+              "sg-app"
+            ],
+            "subnet_ids": [
+              "subnet-private-a",
+              "subnet-private-b"
+            ],
+            "description": "Session and cart cache",
+            "tags": {
+              "Name": "redis-cache",
+              "env": "prod",
+              "classification": "internal"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

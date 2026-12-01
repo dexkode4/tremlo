@@ -1,0 +1,15 @@
+name: deploy-payments
+on:
+  push:
+    branches: [main]
+    paths:
+      - "services/payments/**"
+env:
+  REPO: example-org/shop-infra
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t registry.example.com/payments:${{ github.sha }} services/payments
+      - run: kubectl set image deployment/payments payments=registry.example.com/payments:${{ github.sha }}

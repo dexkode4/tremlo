@@ -1,0 +1,15 @@
+name: terraform-apply
+on:
+  push:
+    branches: [main]
+    paths:
+      - "terraform/**"
+env:
+  REPO: example-org/shop-infra
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: terraform init
+      - run: terraform apply -auto-approve

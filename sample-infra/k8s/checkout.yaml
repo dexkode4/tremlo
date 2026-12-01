@@ -1,0 +1,49 @@
+# Conventions (hostnames, tremlo.io/* annotations): see ../CONVENTIONS.md
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: checkout
+  namespace: default
+  labels:
+    app: checkout
+    team: commerce
+  annotations:
+    tremlo.io/security-group: "sg-app"
+    tremlo.io/iam-role: "iam-role-checkout"
+    tremlo.io/access: "orders-db=rw,redis-cache=rw"
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: checkout
+  template:
+    metadata:
+      labels:
+        app: checkout
+    spec:
+      containers:
+        - name: checkout
+          image: registry.example.com/checkout:1.14.2
+          ports:
+            - containerPort: 8080
+          env:
+            - name: PAYMENTS_URL
+              value: "http://payments.default.svc:8443"
+            - name: AUTH_URL
+              value: "http://auth.default.svc:8080"
+            - name: ORDERS_DB_HOST
+              value: "orders-db.internal.example.com"
+            - name: REDIS_HOST
+              value: "redis-cache.internal.example.com"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: checkout
+  namespace: default
+spec:
+  selector:
+    app: checkout
+  ports:
+    - port: 8080
+      targetPort: 8080

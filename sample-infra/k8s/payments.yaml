@@ -1,0 +1,43 @@
+# Conventions (hostnames, tremlo.io/* annotations): see ../CONVENTIONS.md
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payments
+  namespace: default
+  labels:
+    app: payments
+    team: payments-eng
+  annotations:
+    tremlo.io/security-group: "sg-payments"
+    tremlo.io/iam-role: "iam-role-payments"
+    tremlo.io/access: "payments-db=rw"
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: payments
+  template:
+    metadata:
+      labels:
+        app: payments
+    spec:
+      containers:
+        - name: payments
+          image: registry.example.com/payments:2.7.0
+          ports:
+            - containerPort: 8443
+          env:
+            - name: PAYMENTS_DB_HOST
+              value: "payments-db.internal.example.com"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payments
+  namespace: default
+spec:
+  selector:
+    app: payments
+  ports:
+    - port: 8443
+      targetPort: 8443

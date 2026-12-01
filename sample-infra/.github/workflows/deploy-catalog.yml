@@ -1,0 +1,15 @@
+name: deploy-catalog
+on:
+  push:
+    branches: [main]
+    paths:
+      - "services/catalog/**"
+env:
+  REPO: example-org/shop-infra
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t registry.example.com/catalog:${{ github.sha }} services/catalog
+      - run: kubectl set image deployment/catalog catalog=registry.example.com/catalog:${{ github.sha }}
