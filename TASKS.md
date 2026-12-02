@@ -385,6 +385,50 @@ Goal: verify the real Relate API before writing any project code. Everything lea
 
 ## Milestone 8 — Submit ★ (Day 10–11 · Dec 10–11)
 
+### 8.0 Before submitting: action list, in order
+
+Deadline: **Thu Dec 11, 6:00 PM PST**. Aim to submit by **Dec 11 noon PST**. "You" = the project owner; "Claude" = done in a Claude Code session.
+
+- [x] **S1 · Claude · Replace README placeholders** with `https://github.com/dexkode4/tremlo.git`.
+  Done when: no `<this repository>`, `<owner>` or `<you>` left in README.md. *(done Dec 3)*
+- [ ] **S2 · Claude + you · Commit and push everything.** *(target Dec 4)*
+  1. Claude: commit the uncommitted work (README production section, `docs/graph-json.md`, its test, TASKS.md).
+  2. You: `git push origin main`. `main` was 2 commits ahead of GitHub on Dec 3.
+  Done when: `git status -sb` shows `## main...origin/main` with nothing ahead.
+- [ ] **S3 · You · Make the repository public and add topics** (covers M8.10, M8.11, M8.18). *(target Dec 4)*
+  1. GitHub → dexkode4/tremlo → **Settings → General → Danger Zone → Change visibility → Public**.
+  2. Repository home page → ⚙ next to **About** → **Topics**: `relate`, `relate-neo4j-hackathon` → Save.
+  Done when: https://github.com/dexkode4/tremlo opens in a private/incognito window and shows both topics.
+- [ ] **S4 · Claude · Check the first CI run is green.** *(right after S2/S3)*
+  1. Open the repo's **Actions** tab (or `gh run list`).
+  2. Both jobs must pass: **tests** (Python 3.10, 3.12, 3.14 on Linux; 3.14 on macOS) and **Browser view is built from its source**.
+  3. If one fails: fix, push, repeat. Python 3.10 has never been run before this.
+  Done when: the latest run on `main` is green for every job.
+- [ ] **S5 · Claude, then ideally you on another machine · Fresh-clone test from GitHub** (covers M8.12, M8.24). *(after S3)*
+  1. In an empty folder: `git clone https://github.com/dexkode4/tremlo.git && cd tremlo`, then `make install` and `make demo`, timed, with no API key set.
+  2. Check `data/tremlo.rl` and `web/index.html` arrived, and `make test` passes.
+  Done when: the first result appears in under 2 minutes, following the README only.
+- [ ] **S6 · You · Confirm two wordings.** *(target Dec 4)*
+  1. **LICENSE**: is "Copyright (c) 2026 Kabir" the right name, and MIT the licence you want?
+  2. **README → AI usage**: is the description of your role and of the AI tools accurate? The hackathon requires this disclosure.
+  Done when: you've said "OK" or given the corrections, and they're committed.
+- [ ] **S7 · Claude · Update the demo script** in DESIGN.md §14 for the current product: "Check tremor" wording, top-to-bottom graph, collapsible panel, `#why:checkout` links, `tremlo ask` with OpenAI. *(target Dec 5)*
+  Done when: the script has exact commands, the browser link to open, and timings that add up to 2:00 or less.
+- [ ] **S8 · You · Record and upload the video** (covers M8.1–M8.9 below and M8.22). *(target Dec 8–9)*
+  1. Follow the updated script. Use a large terminal font and close unrelated tabs.
+  2. Upload to YouTube or Vimeo as **Public** or **Unlisted** (the rules need "publicly viewable"), and check it plays in a private window.
+  Done when: you have a link that plays while logged out, and the video is 2:00 or shorter.
+- [ ] **S9 · Claude · Add the video link to the README** (covers M8.13), then commit; you push. *(after S8)*
+  Done when: the link is near the top of the README on GitHub.
+- [ ] **S10 · Claude drafts, you submit · Devpost entry** (covers M8.14–M8.17 and M8.23). *(draft by Dec 9, submit by Dec 11 noon PST)*
+  1. Claude: draft the description (use case, what connects to what), how Relate is used, setup steps, capabilities, and the AI tools used.
+  2. You: paste it into Devpost, add the repo link and video link, and submit.
+  Done when: Devpost shows the entry as submitted before the deadline.
+
+**Optional, if there's time**
+- [ ] **O1 · You · MCP in Claude Desktop** (M6.15, 5 minutes): `tremlo mcp-config` → paste into `claude_desktop_config.json` → restart → ask the README's first MCP prompt. Then the video can say "works with Claude Desktop".
+- [ ] **O2 · Claude · Change-aware tremor check for firewall rules** (1–2 days): say "this change will block `checkout` → `payments`" instead of "could be affected". The strongest demo upgrade, but not required.
+
 ### 8A. Demo video (≤ 2 min, per DESIGN §14)
 - [ ] **M8.1** Prepare terminal (large font, clean prompt) and browser tab.
 - [ ] **M8.2** Rehearse script once end-to-end with a timer.
@@ -410,9 +454,9 @@ Goal: verify the real Relate API before writing any project code. Everything lea
 
 ### 8D. Final checklist (DESIGN §17)
 - [ ] **M8.18** Public repo + topics.
-- [ ] **M8.19** `data/tremlo.rl` committed.
-- [ ] **M8.20** README per template + AI usage + LLM provider/model/key location.
-- [ ] **M8.21** `.env.example` present; no secrets in history.
+- [x] **M8.19** `data/tremlo.rl` committed. *(done: committed)*
+- [x] **M8.20** README per template + AI usage + LLM provider/model/key location. *(done in M7; S6 confirms the AI-usage wording)*
+- [x] **M8.21** `.env.example` present; no secrets in history. *(done: checked in M7.13; recheck after S2)*
 - [ ] **M8.22** Demo video 1–2 min, publicly viewable.
 - [ ] **M8.23** Devpost complete.
 - [ ] **M8.24** Fresh-clone test passed.

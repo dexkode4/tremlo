@@ -100,7 +100,7 @@ Install a newer Python (python.org, or `brew install python`), then run `make in
 (with the version you installed).
 
 ```bash
-git clone <this repository> tremlo && cd tremlo
+git clone https://github.com/dexkode4/tremlo.git && cd tremlo
 make install      # creates .venv and installs Tremlo (under a minute)
 make demo         # runs the three core questions against the committed graph
 ```
@@ -211,6 +211,100 @@ read-only Cypher query, with the argument `statement`). Try:
 
 Writes are refused, and `write_cypher` is not even listed. Tremlo's tests start the server exactly as the
 config describes and check both a read and a refused write. They do not drive a desktop app.
+
+### From demo to production
+
+This repository runs on built-in sample data. This section describes how a company would run Tremlo on its
+own infrastructure. Each step is marked **(works today)** or **(planned)**: the planned parts are not built
+yet.
+
+**Tremlo is a tool, not a service.** Like `git` or `terraform`, each company installs it in its CI jobs and on
+engineers' laptops. Nothing is hosted, no account is needed, and a company's data never leaves its own
+repositories.
+
+**Setup, once:**
+
+1. **Install Tremlo** where it will run (works today):
+
+   ```bash
+   pip install "git+https://github.com/dexkode4/tremlo.git"
+   ```
+
+2. **Create a private "infra-graph" git repository** that holds:
+   - `infra/`: the inputs (a `terraform show -json` export, Kubernetes manifests, deploy workflows)
+   - `changes/`: one small JSON record per change
+   - `tremlo.rl`: the built graph
+   - `web/`: the exported browser view
+
+   The repo layout and the CI templates are planned. A `tremlo init` command to set it up is planned too.
+
+**Every day, automatically:**
+
+```text
+ Developer merges a PR
+        │
+        ▼
+ Deploy pipeline (any CI)
+   1. deploys the service or runs terraform apply              (unchanged)
+   2. tremlo record-change … → pushes changes/<time>-<what>.json to the infra-graph repo  (planned)
+        │
+        ▼
+ Graph build job, in the infra-graph repo (on each new change, and nightly)
+   1. export current Terraform state, copy manifests and workflows into infra/
+   2. tremlo ingest infra/ --db tremlo.rl --reset             (works today)
+   3. tremlo export --db tremlo.rl --out web/                 (works today)
+   4. commit tremlo.rl and web/
+   5. publish web/ to an internal URL                          (planned CI template)
+```
+
+The pipelines **push** what they did. Tremlo never needs credentials for your cloud, cluster or CI system.
+The only secret is a CI token that can push to the one infra-graph repository. The graph is therefore at most
+a few minutes behind production.
+
+**When someone needs an answer**, they `git pull` the infra-graph repo and ask the local copy. Answers come
+from the file on disk, offline.
+
+| Moment | What they run | Status |
+|---|---|---|
+| Before a risky change | `tremlo blast "<what is changing>" --db tremlo.rl` (check the tremor) | works today |
+| Same, automatically in PR review: CI posts the tremor check as a PR comment | (CI template) | planned |
+| During an outage | `tremlo why "checkout 502s" --db tremlo.rl` looks back from now and names the likely change, with the path. Nothing to paste. | works today, once changes are recorded |
+| Same, started by an alert (PagerDuty, Alertmanager) at the alert's time | `tremlo why <service> --at <alert time>` | planned hook |
+| Plain English, browser view, MCP | `tremlo ask`, `web/index.html`, `tremlo mcp-config` | works today |
+| Compliance review | `tremlo pci --db tremlo.rl` | works today |
+
+**Viewing it without pulling.** Pulling the repo is only needed on the command line. For everyday use, the
+build job can publish the result, so people open a page instead. There are three ways, from least to most work:
+
+1. **Host Tremlo's browser view.** `web/` is a static page (`index.html` plus `graph.js`), so any static hosting
+   works: an internal web server, a bucket behind the company's sign-in, or GitHub Pages. People bookmark it and
+   always see the latest graph, with nothing to install. Keep it private, because this is a map of your
+   infrastructure: GitHub Pages on a public repository is visible to everyone. Hosting works today; the CI step
+   that publishes is planned.
+2. **Build your own UI on the exported data.** `web/graph.json` holds every node and edge plus pre-computed
+   answers (the tremor check and root cause for every node, with paths and the Cypher used), so it can feed a
+   developer portal, a dashboard or a report in your own design. The format is documented in
+   [docs/graph-json.md](docs/graph-json.md). It only covers questions answered at export time.
+3. **A live UI that can ask anything.** For any node, any time window or custom Cypher, a UI needs to query the
+   graph live: through Relate's read-only HTTP API (`relate serve --database tremlo.rl --read-only --http 7474`)
+   or a small backend using Relate's Python or Node library. That is a service to run inside your
+   infrastructure; the data still never leaves the company. Tremlo's tests do not cover the HTTP API.
+
+**Many companies:** each one runs its own separate copy: its own repo, its own graph, its own CI steps. There
+is no shared server, so there's nothing to isolate between companies. A hosted, multi-company version would
+need logins, tenant isolation and trust in uploaded infrastructure data. It is deliberately out of scope
+(see DESIGN.md's non-goals).
+
+**What still has to be built for production:**
+
+1. **Importers for real files.** The sample data matches simple rules, but real exports need more:
+   - Terraform's provider ids and modules
+   - `kubectl get … -o yaml` output
+   - more Kubernetes kinds and deploy tools
+2. **`tremlo record-change`**, plus reading a `changes/` folder instead of one `changes.json`.
+3. **Ready-made CI templates** for the deploy step, the graph build job and publishing `web/`, plus
+   `tremlo init`.
+4. **Optional:** the PR comment and the alert hook.
 
 ## Where the data lives
 

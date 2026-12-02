@@ -313,3 +313,16 @@ def test_page_reads_the_export_fields_it_needs(built):
         assert key in built["edges"][0]["data"] and key in source, key
     for key in ("blast", "why", "cypher", "why_params"):
         assert key in built["explore"] and key in source, key
+
+
+def test_graph_json_doc_lists_every_exported_field(built):
+    """docs/graph-json.md must mention every field the export writes, so the documented format stays true."""
+    doc = (config.ROOT / "docs" / "graph-json.md").read_text()
+    preset = built["presets"][0]
+    fields = {
+        *built, *built["meta"], *built["nodes"][0]["data"], *built["edges"][0]["data"],
+        *preset, *preset["answers"][0], *preset["layers"][0], *built["explore"],
+        *next(iter(built["explore"]["blast"].values())),
+    }
+    missing = sorted(f for f in fields if f"`{f}`" not in doc and f'"{f}"' not in doc)
+    assert not missing, f"document these fields in docs/graph-json.md: {missing}"
