@@ -81,7 +81,7 @@ def test_bad_options_exit_2(db, flag, value):
 def test_missing_store_is_a_friendly_error(tmp_path):
     result = runner.invoke(app, ["blast", "payments", "--db", str(tmp_path / "none.rl")])
     assert result.exit_code == 1
-    assert "tremlo ingest" in result.output
+    assert "tremlo ingest" in " ".join(result.output.split())  # the message may wrap
 
 
 def test_find_command(db):

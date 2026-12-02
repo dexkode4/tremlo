@@ -1,17 +1,29 @@
+# If `python3` is older than 3.10 (macOS's built-in one is 3.9), pick another: make install PYTHON=python3.12
+PYTHON ?= python3
 VENV := .venv
 PY := $(VENV)/bin/python
 TREMLO := $(VENV)/bin/tremlo
+DB := data/tremlo.rl
 
-.PHONY: install ingest demo test export clean
+.PHONY: install check-python ingest demo test export web clean
 
-install:
-	python3 -m venv $(VENV)
+install: check-python
+	$(PYTHON) -m venv $(VENV)
+	$(VENV)/bin/pip install --quiet --upgrade pip
 	$(VENV)/bin/pip install -e ".[dev]"
 
+check-python:
+	@$(PYTHON) -c "import sys; v = sys.version_info; ok = v >= (3, 10); ok or print(f'Tremlo needs Python 3.10 or newer, but $(PYTHON) is {v.major}.{v.minor}. Install a newer Python (python.org, or: brew install python), then run: make install PYTHON=python3.12'); sys.exit(0 if ok else 1)"
+
+# Always rebuilds the store from sample-infra/.
 ingest:
 	$(TREMLO) ingest sample-infra/ --reset
 
-demo: ingest
+# Built only if missing; the committed store is used as-is.
+$(DB):
+	$(TREMLO) ingest sample-infra/ --reset
+
+demo: $(DB)
 	$(TREMLO) why "checkout 502s"
 	$(TREMLO) blast sg-payments
 	$(TREMLO) pci
@@ -21,6 +33,10 @@ test:
 
 export:
 	$(TREMLO) export
+
+web: export
+	@echo "Open http://localhost:8000  (Ctrl+C to stop)"
+	cd web && ../$(PY) -m http.server 8000
 
 clean:
 	rm -rf .pytest_cache build dist *.egg-info

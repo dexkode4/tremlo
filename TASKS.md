@@ -319,26 +319,27 @@ Goal: verify the real Relate API before writing any project code. Everything lea
 ## Milestone 6 — Web view + MCP ◇ (Day 8 · Dec 8)
 
 ### 6A. Export (`tremlo/export.py`)
-- [ ] **M6.1** Export all nodes/edges to Cytoscape JSON (`elements.nodes/edges`, with `label`, `classification`).
-- [ ] **M6.2** Precompute 3 preset results (blast `sg-payments`, why `checkout`, pci) with ordered hops into `presets`.
-- [ ] **M6.3** `tremlo export [--path-from <query>]` writes `web/graph.json`.
+- [x] **M6.1** Export all nodes/edges to Cytoscape JSON (`elements.nodes/edges`, with `label`, `classification`).
+- [x] **M6.2** Precompute 3 preset results (blast `sg-payments`, why `checkout`, pci) with ordered hops into `presets`.
+- [x] **M6.3** `tremlo export [--path-from <query>]` writes `web/graph.json`.
 
 ### 6B. Web page (`web/index.html`)
-- [ ] **M6.4** Static HTML shell; load Cytoscape.js from CDN with a pinned version.
-- [ ] **M6.5** Fetch `graph.json`; render with a readable layout (e.g. `cose` / `breadthfirst`).
-- [ ] **M6.6** Style nodes by label (same palette as CLI); outline PCI nodes.
-- [ ] **M6.7** Node click → side panel with properties.
-- [ ] **M6.8** Buttons: Blast radius / Root cause / PCI scope.
-- [ ] **M6.9** "Tremor" animation: highlight hop 0, then hop 1, … with a delay and pulse.
-- [ ] **M6.10** Show path text + Cypher for the active preset.
-- [ ] **M6.11** Reset button; fade non-path nodes during a preset.
-- [ ] **M6.12** Document opening: `python -m http.server -d web` (fetch needs a server).
-- [ ] **M6.13** Add `make web` target.
+- [x] **M6.4** Static HTML shell; load Cytoscape.js from CDN with a pinned version. *(Cytoscape.js 3.35.0 is bundled in `web/vendor/` instead of loaded from a CDN, so the view works offline; the file matches cdnjs's published hash)*
+- [x] **M6.5** Fetch `graph.json`; render with a readable layout (e.g. `cose` / `breadthfirst`). *(reads `graph.js`, which has the same data, so opening the file directly works; custom layered layout so arrows point down the page)*
+- [x] **M6.6** Style nodes by label (same palette as CLI); outline PCI nodes.
+- [x] **M6.7** Node click → side panel with properties.
+- [x] **M6.8** Buttons: Blast radius / Root cause / PCI scope.
+- [x] **M6.9** "Tremor" animation: highlight hop 0, then hop 1, … with a delay and pulse.
+- [x] **M6.10** Show path text + Cypher for the active preset.
+- [x] **M6.11** Reset button; fade non-path nodes during a preset.
+- [x] **M6.12** Document opening: `python -m http.server -d web` (fetch needs a server).
+- [x] **M6.13** Add `make web` target.
 
 ### 6C. MCP
-- [ ] **M6.14** Write `mcp/claude_desktop_config.example.json` with `relate serve --mcp stdio --database <ABS_PATH>/data/tremlo.rl --read-only`.
-- [ ] **M6.15** Test in Claude Desktop (or Claude Code) — run one Cypher query through MCP.
-- [ ] **M6.16** Draft README section "Use Tremlo's graph from any MCP agent" with 2 example prompts.
+- [x] **M6.14** Write `mcp/claude_desktop_config.example.json` with `relate serve --mcp stdio --database <ABS_PATH>/data/tremlo.rl --read-only`.
+- [ ] **M6.15** Test in Claude Desktop (or Claude Code) — run one Cypher query through MCP. *(partly done: the generated config was started exactly as a client would and answered a Cypher query, but not tested inside Claude Desktop or Claude Code)*
+- [x] **M6.16** Draft README section "Use Tremlo's graph from any MCP agent" with 2 example prompts.
+- [x] **M6.18** Per-node questions in the web view: `tremlo export` precomputes blast radius and root cause for all 23 infrastructure nodes; selecting a node offers both animations. *(added after M6)*
 
 ### 6D. Stretch ☆
 - [ ] **M6.17** ☆ Try `@relate/relate-wasm` opening `tremlo.rl` in-browser (only if M0.12 is positive).
@@ -350,30 +351,32 @@ Goal: verify the real Relate API before writing any project code. Everything lea
 ## Milestone 7 — Docs + fresh-clone test ★ (Day 9–10 · Dec 9–10)
 
 ### 7A. README
-- [ ] **M7.1** Title + one-line pitch.
-- [ ] **M7.2** "Use case": problem, audience, which relationships matter.
-- [ ] **M7.3** "How it uses Relate": mode, why this mode, graph model table, features used.
-- [ ] **M7.4** "Setup and run": prereqs, install, `make demo`, first-result commands, optional LLM key.
-- [ ] **M7.5** "Where the data lives": `data/tremlo.rl` + rebuild command.
-- [ ] **M7.6** "AI usage": build-time tools (Claude Code) + runtime provider/model + key location.
-- [ ] **M7.7** MCP section (from M6.16).
-- [ ] **M7.8** Document honest simplifications (annotations, fixed incident time, PCI rule simplified).
-- [ ] **M7.9** Record a 20-second GIF/screenshot of the web view; embed near the top.
+- [x] **M7.1** Title + one-line pitch.
+- [x] **M7.2** "Use case": problem, audience, which relationships matter.
+- [x] **M7.3** "How it uses Relate": mode, why this mode, graph model table, features used.
+- [x] **M7.4** "Setup and run": prereqs, install, `make demo`, first-result commands, optional LLM key.
+- [x] **M7.5** "Where the data lives": `data/tremlo.rl` + rebuild command.
+- [x] **M7.6** "AI usage": build-time tools (Claude Code) + runtime provider/model + key location.
+- [x] **M7.7** MCP section (from M6.16).
+- [x] **M7.8** Document honest simplifications (annotations, fixed incident time, PCI rule simplified).
+- [x] **M7.9** Record a 20-second GIF/screenshot of the web view; embed near the top. *(screenshot `docs/img/web-view.png`, rendered with headless Chrome; no GIF)*
 
 ### 7B. Polish
-- [ ] **M7.10** `make demo` runs: ingest (if needed) → `why "checkout 502s"` → `blast sg-payments` → `pci`.
-- [ ] **M7.11** Check `--help` text for every command.
-- [ ] **M7.12** Run full test suite; fix failures.
-- [ ] **M7.13** Grep repo + git history for secrets/keys.
-- [ ] **M7.14** Remove dead code (`spike/` already deleted).
-- [ ] **M7.15** Add a LICENSE (e.g. MIT).
+- [x] **M7.10** `make demo` runs: ingest (if needed) → `why "checkout 502s"` → `blast sg-payments` → `pci`.
+- [x] **M7.11** Check `--help` text for every command.
+- [x] **M7.12** Run full test suite; fix failures.
+- [x] **M7.13** Grep repo + git history for secrets/keys.
+- [x] **M7.14** Remove dead code (`spike/` already deleted). *(removed the unused `graph.run_read`)*
+- [x] **M7.15** Add a LICENSE (e.g. MIT). *(MIT, copyright "Kabir": please confirm the holder name)*
 
 ### 7C. Fresh-clone test
-- [ ] **M7.16** Clone into a new directory (ideally a clean machine/container).
-- [ ] **M7.17** Follow the README only, with a timer.
-- [ ] **M7.18** Confirm first result in < 2 minutes.
-- [ ] **M7.19** Confirm everything works with no LLM key.
-- [ ] **M7.20** Fix any README gaps found; repeat once.
+- [x] **M7.16** Clone into a new directory (ideally a clean machine/container). *(not a separate machine: a clean folder holding exactly the files git would commit, cloned with `git clone`, run in an empty environment with no API keys, no `relate` CLI and no pip cache)*
+- [x] **M7.17** Follow the README only, with a timer.
+- [x] **M7.18** Confirm first result in < 2 minutes. *(49 s and 75 s on two runs; install time depends on download speed)*
+- [x] **M7.19** Confirm everything works with no LLM key.
+- [x] **M7.20** Fix any README gaps found; repeat once. *(found and fixed 3 tests that only passed on my machine; repeated the run once, clean)*
+
+- [x] **M7.21** Review fixes: `make install` checks for Python 3.10+ (macOS's built-in 3.9 gets a clear message; `PYTHON=` override); data is found from the current folder after a plain `pip install .` (or `TREMLO_HOME`); dependency versions capped; Relate CLI telemetry noted in README; "What changed during the build" added to DESIGN.md; CI workflow `.github/workflows/tests.yml` (Python 3.10/3.12/3.14, not yet run: needs a push).
 
 **Gate M7:** README matches template; fresh clone → first result in < 2 min.
 

@@ -45,7 +45,7 @@ def test_missing_store_is_a_friendly_error(no_key, monkeypatch, tmp_path):
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key-not-real")
     monkeypatch.setattr(agent, "make_backend", lambda *a, **k: agent.AnthropicBackend(FakeClient()))
     result = runner.invoke(app, ["ask", "hi", "--db", str(tmp_path / "none.rl")])
-    assert result.exit_code == 1 and "tremlo ingest" in result.output
+    assert result.exit_code == 1 and "tremlo ingest" in " ".join(result.output.split())  # may wrap
 
 
 def test_ask_end_to_end_with_a_scripted_model(no_key, db, monkeypatch):

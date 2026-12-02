@@ -1,0 +1,35 @@
+# Tremlo's own CI. (The workflows under sample-infra/.github/ are sample data and never run.)
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Python ${{ matrix.python }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python: ["3.10", "3.12", "3.14"]
+        include:
+          - os: macos-latest
+            python: "3.14"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install (as the README does, plus the optional LLM SDKs so their tests run)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev,agent]"
+      - name: Test suite
+        run: pytest -q
+      - name: README first result
+        run: tremlo why "checkout 502s"

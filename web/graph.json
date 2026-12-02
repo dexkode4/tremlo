@@ -1,0 +1,4234 @@
+{
+ "meta": {
+  "title": "Tremlo",
+  "tagline": "See the tremor before you ship.",
+  "incident_at": "2026-11-30T16:00:00Z",
+  "node_counts": {
+   "Resource": 13,
+   "Service": 6,
+   "DataStore": 4,
+   "Pipeline": 4,
+   "Change": 8
+  },
+  "edge_counts": {
+   "DEPENDS_ON": 38,
+   "DEPLOYS": 20,
+   "MODIFIES": 7,
+   "PRODUCED_BY": 6,
+   "READS_FROM": 5,
+   "WRITES_TO": 4
+  },
+  "nodes_cypher": "MATCH (n:Node) RETURN n.id AS id, labels(n) AS labels, properties(n) AS props ORDER BY id",
+  "edges_cypher": "MATCH (a:Node)-[r]->(b:Node) RETURN a.id AS source, type(r) AS rel, b.id AS target ORDER BY source, rel, target"
+ },
+ "nodes": [
+  {
+   "data": {
+    "id": "alb-public",
+    "name": "alb-public",
+    "group": "Resource",
+    "kind": "load balancer (ALB)",
+    "description": "Load balancer (ALB) alb-public.",
+    "classification": null,
+    "source": "terraform/terraform.tfstate.json",
+    "props": {
+     "env": "prod",
+     "provider": "aws",
+     "type": "aws_lb"
+    }
+   }
+  },
+  {
+   "data": {
+    "id": "auth",
+    "name": "auth",
+    "group": "Service",
+    "kind": "service",
+    "description": "auth service owned by team platform, 5 replicas, image registry.example.com/auth:5.0.3.",
+    "classification": null,
+    "source": "k8s/auth.yaml",
+    "props": {
+     "image": "registry.example.com/auth:5.0.3",
+     "namespace": "default",
+     "owner_team": "platform",
+     "replicas": 5
+    }
+   }
+  },
+  {
+   "data": {
+    "id": "catalog",
+    "name": "catalog",
+    "group": "Service",
+    "kind": "service",
+    "description": "catalog service owned by team catalog, 2 replicas, image registry.example.com/catalog:2.8.1.",
+    "classification": null,
+    "source": "k8s/catalog.yaml",
+    "props": {
+     "image": "registry.example.com/catalog:2.8.1",
+     "namespace": "default",
+     "owner_team": "catalog",
+     "replicas": 2
+    }
+   }
+  },
+  {
+   "data": {
+    "id": "catalog-db",
+    "name": "catalog-db",
+    "group": "DataStore",
+    "kind": "database (DB)",
+    "description": "Database (DB) catalog-db: Product catalog database. Data classification: internal.",
+    "classification": "internal",
+    "source": "terraform/terraform.tfstate.json",
+    "props": {
+     "engine": "postgres"
+    }
+   }
+  },
+  {
+   "data": {
+    "id": "checkout",
+    "name": "checkout",
+    "group": "Service",
+    "kind": "service",
+    "description": "checkout service owned by team commerce, 3 replicas, image registry.example.com/checkout:1.14.2.",
+    "classification": null,
+    "source": "k8s/checkout.yaml",
+    "props": {
+     "image": "registry.example.com/checkout:1.14.2",
+     "namespace": "default",
+     "owner_team": "commerce",
+     "replicas": 3
+    }
+   }
+  },
+  {
+   "data": {
+    "id": "chg-0398",
+    "name": "chg-0398",
+    "group": "Change",
+    "kind": "change",
+    "description": "Rotate checkout IAM role policy",
+    "classification": null,
+    "source": "changes.json",
+    "props": {
+     "author": "plopez",
+     "pr": 398,
+     "summary": "Rotate checkout IAM role policy",
+     "ts": "2026-11-29T08:00:00Z"
+    }
+   }
+  },
+  {
+   "data": {
+    "id": "chg-0401",
+    "name": "chg-0401",
+    "group": "Change",
+    "kind": "change",
+    "description": "Tune redis-cache maxmemory policy",
+    "classification": null,
+    "source": "changes.json",
+    "props": {
+     "author": "rsingh",
+     "pr": 401,
+     "summary": "Tune redis-cache maxmemory policy",
+     "ts": "2026-11-27T15:00:00Z"
+    }
+   }
+  },
+  {
+   "data": {
+    "id": "chg-0405",
+    "name": "chg-0405",
+    "group": "Change",
+    "kind": "change",
+    "description": "Increase orders-db storage to 200 GB",
+    "classification": null,
+    "source": "changes.json",
+    "props": {
+     "author": "mchen",
+     "pr": 405,
+     "summary": "Increase orders-db storage to 200 GB",
+     "ts": "2026-11-28T10:00:00Z"
+    }
+   }
+  },
+  {
+   "data": {
+    "id": "chg-0410",
+    "name": "chg-0410",
+    "group": "Change",
+    "kind": "change",
+    "description": "Scale auth from 3 to 5 replicas",
+    "classification": null,
+    "source": "changes.json",
+    "props": {
+     "author": "plopez",
+     "pr": 410,
+     "summary": "Scale auth from 3 to 5 replicas",
+     "ts": "2026-11-30T10:30:00Z"
+    }
+   }
+  },
+  {
+   "data": {
+    "id": "chg-0411",
+    "name": "chg-0411",
+    "group": "Change",
+    "kind": "change",
+    "description": "Bump catalog image to 2.8.1",
+    "classification": null,
+    "source": "changes.json",
+    "props": {
+     "author": "jkim",
+     "pr": 411,
+     "summary": "Bump catalog image to 2.8.1",
+     "ts": "2026-11-30T09:30:00Z"
+    }
+   }
+  },
+  {
+   "data": {
+    "id": "chg-0412",
+    "name": "chg-0412",
+    "group": "Change",
+    "kind": "change",
+    "description": "Tighten sg-payments ingress to 10.0.2.0/24",
+    "classification": null,
+    "source": "changes.json",
+    "props": {
+     "author": "mchen",
+     "pr": 412,
+     "summary": "Tighten sg-payments ingress to 10.0.2.0/24",
+     "ts": "2026-11-30T14:00:00Z"
+    }
+   }
+  },
+  {
+   "data": {
+    "id": "chg-0413",
+    "name": "chg-0413",
+    "group": "Change",
+    "kind": "change",
+    "description": "Notifications: raise email batch size from 50 to 200",
+    "classification": null,
+    "source": "changes.json",
+    "props": {
+     "author": "rsingh",
+     "pr": 413,
+     "summary": "Notifications: raise email batch size from 50 to 200",
+     "ts": "2026-11-30T12:15:00Z"
+    }
+   }
+  },
+  {
+   "data": {
+    "id": "chg-0414",
+    "name": "chg-0414",
+    "group": "Change",
+    "kind": "change",
+    "description": "Docs: update runbook link in README",
+    "classification": null,
+    "source": "changes.json",
+    "props": {
+     "author": "tnguyen",
+     "pr": 414,
+     "summary": "Docs: update runbook link in README",
+     "ts": "2026-11-30T13:00:00Z"
+    }
+   }
+  },
+  {
+   "data": {
+    "id": "deploy-catalog",
+    "name": "deploy-catalog",
+    "group": "Pipeline",
+    "kind": "pipeline",
+    "description": "CI/CD pipeline deploy-catalog, triggered on push; deploys catalog.",
+    "classification": null,
+    "source": ".github/workflows/deploy-catalog.yml",
+    "props": {
+     "paths": "services/catalog/**",
+     "repo": "example-org/shop-infra",
+     "trigger": "push"
+    }
+   }
+  },
+  {
+   "data": {
+    "id": "deploy-checkout",
+    "name": "deploy-checkout",
+    "group": "Pipeline",
+    "kind": "pipeline",
+    "description": "CI/CD pipeline deploy-checkout, triggered on push; deploys checkout.",
+    "classification": null,
+    "source": ".github/workflows/deploy-checkout.yml",
+    "props": {
+     "paths": "services/checkout/**",
+     "repo": "example-org/shop-infra",
+     "trigger": "push"
+    }
+   }
+  },
+  {
+   "data": {
+    "id": "deploy-payments",
+    "name": "deploy-payments",
+    "group": "Pipeline",
+    "kind": "pipeline",
+    "description": "CI/CD pipeline deploy-payments, triggered on push; deploys payments.",
+    "classification": null,
+    "source": ".github/workflows/deploy-payments.yml",
+    "props": {
+     "paths": "services/payments/**",
+     "repo": "example-org/shop-infra",
+     "trigger": "push"
+    }
+   }
+  },
+  {
+   "data": {
+    "id": "eks-cluster",
+    "name": "eks-cluster",
+    "group": "Resource",
+    "kind": "EKS cluster (Kubernetes)",
+    "description": "EKS cluster (Kubernetes) eks-cluster.",
+    "classification": null,
+    "source": "terraform/terraform.tfstate.json",
+    "props": {
+     "env": "prod",
+     "provider": "aws",
+     "type": "aws_eks_cluster"
+    }
+   }
+  },
+  {
+   "data": {
+    "id": "iam-role-checkout",
+    "name": "iam-role-checkout",
+    "group": "Resource",
+    "kind": "IAM role",
+    "description": "IAM role iam-role-checkout: Runtime role for the checkout service.",
+    "classification": null,
+    "source": "terraform/terraform.tfstate.json",
+    "props": {
+     "env": "prod",
+     "provider": "aws",
+     "type": "aws_iam_role"
+    }
+   }
+  },
+  {
+   "data": {
+    "id": "iam-role-payments",
+    "name": "iam-role-payments",
+    "group": "Resource",
+    "kind": "IAM role",
+    "description": "IAM role iam-role-payments: Runtime role for the payments service.",
+    "classification": null,
+    "source": "terraform/terraform.tfstate.json",
+    "props": {
+     "env": "prod",
+     "provider": "aws",
+     "type": "aws_iam_role"
+    }
+   }
+  },
+  {
+   "data": {
+    "id": "notifications",
+    "name": "notifications",
+    "group": "Service",
+    "kind": "service",
+    "description": "notifications service owned by team platform, 2 replicas, image registry.example.com/notifications:1.3.9.",
+    "classification": null,
+    "source": "k8s/notifications.yaml",
+    "props": {
+     "image": "registry.example.com/notifications:1.3.9",
+     "namespace": "default",
+     "owner_team": "platform",
+     "replicas": 2
+    }
+   }
+  },
+  {
+   "data": {
+    "id": "orders-db",
+    "name": "orders-db",
+    "group": "DataStore",
+    "kind": "database (DB)",
+    "description": "Database (DB) orders-db: Orders database holding last-4 digits and payment tokens. Data classification: pii.",
+    "classification": "pii",
+    "source": "terraform/terraform.tfstate.json",
+    "props": {
+     "engine": "postgres"
+    }
+   }
+  },
+  {
+   "data": {
+    "id": "payments",
+    "name": "payments",
+    "group": "Service",
+    "kind": "service",
+    "description": "payments service owned by team payments-eng, 3 replicas, image registry.example.com/payments:2.7.0.",
+    "classification": null,
+    "source": "k8s/payments.yaml",
+    "props": {
+     "image": "registry.example.com/payments:2.7.0",
+     "namespace": "default",
+     "owner_team": "payments-eng",
+     "replicas": 3
+    }
+   }
+  },
+  {
+   "data": {
+    "id": "payments-db",
+    "name": "payments-db",
+    "group": "DataStore",
+    "kind": "database (DB)",
+    "description": "Database (DB) payments-db: Primary database for card and payment data. Data classification: pci.",
+    "classification": "pci",
+    "source": "terraform/terraform.tfstate.json",
+    "props": {
+     "engine": "postgres"
+    }
+   }
+  },
+  {
+   "data": {
+    "id": "redis-cache",
+    "name": "redis-cache",
+    "group": "DataStore",
+    "kind": "cache (Redis)",
+    "description": "Cache (Redis) redis-cache: Session and cart cache. Data classification: internal.",
+    "classification": "internal",
+    "source": "terraform/terraform.tfstate.json",
+    "props": {
+     "engine": "redis"
+    }
+   }
+  },
+  {
+   "data": {
+    "id": "s3-assets",
+    "name": "s3-assets",
+    "group": "Resource",
+    "kind": "S3 bucket",
+    "description": "S3 bucket s3-assets.",
+    "classification": null,
+    "source": "terraform/terraform.tfstate.json",
+    "props": {
+     "env": "prod",
+     "provider": "aws",
+     "type": "aws_s3_bucket"
+    }
+   }
+  },
+  {
+   "data": {
+    "id": "sg-alb",
+    "name": "sg-alb",
+    "group": "Resource",
+    "kind": "security group (firewall)",
+    "description": "Security group (firewall) sg-alb: Public load balancer ingress. Allows tcp 443 from 0.0.0.0/0.",
+    "classification": null,
+    "source": "terraform/terraform.tfstate.json",
+    "props": {
+     "env": "prod",
+     "provider": "aws",
+     "type": "aws_security_group"
+    }
+   }
+  },
+  {
+   "data": {
+    "id": "sg-app",
+    "name": "sg-app",
+    "group": "Resource",
+    "kind": "security group (firewall)",
+    "description": "Security group (firewall) sg-app: Application tier ingress. Allows tcp 8080 from 10.0.0.0/16.",
+    "classification": null,
+    "source": "terraform/terraform.tfstate.json",
+    "props": {
+     "env": "prod",
+     "provider": "aws",
+     "type": "aws_security_group"
+    }
+   }
+  },
+  {
+   "data": {
+    "id": "sg-db",
+    "name": "sg-db",
+    "group": "Resource",
+    "kind": "security group (firewall)",
+    "description": "Security group (firewall) sg-db: Database tier ingress. Allows tcp 5432 from 10.0.0.0/16.",
+    "classification": null,
+    "source": "terraform/terraform.tfstate.json",
+    "props": {
+     "env": "prod",
+     "provider": "aws",
+     "type": "aws_security_group"
+    }
+   }
+  },
+  {
+   "data": {
+    "id": "sg-payments",
+    "name": "sg-payments",
+    "group": "Resource",
+    "kind": "security group (firewall)",
+    "description": "Security group (firewall) sg-payments: Payments service ingress. Allows tcp 8443 from 10.0.2.0/24.",
+    "classification": null,
+    "source": "terraform/terraform.tfstate.json",
+    "props": {
+     "env": "prod",
+     "provider": "aws",
+     "type": "aws_security_group"
+    }
+   }
+  },
+  {
+   "data": {
+    "id": "storefront",
+    "name": "storefront",
+    "group": "Service",
+    "kind": "service",
+    "description": "storefront service owned by team web, 4 replicas, image registry.example.com/storefront:3.2.0.",
+    "classification": null,
+    "source": "k8s/storefront.yaml",
+    "props": {
+     "image": "registry.example.com/storefront:3.2.0",
+     "namespace": "default",
+     "owner_team": "web",
+     "replicas": 4
+    }
+   }
+  },
+  {
+   "data": {
+    "id": "subnet-private-a",
+    "name": "subnet-private-a",
+    "group": "Resource",
+    "kind": "subnet",
+    "description": "Subnet subnet-private-a.",
+    "classification": null,
+    "source": "terraform/terraform.tfstate.json",
+    "props": {
+     "env": "prod",
+     "provider": "aws",
+     "type": "aws_subnet"
+    }
+   }
+  },
+  {
+   "data": {
+    "id": "subnet-private-b",
+    "name": "subnet-private-b",
+    "group": "Resource",
+    "kind": "subnet",
+    "description": "Subnet subnet-private-b.",
+    "classification": null,
+    "source": "terraform/terraform.tfstate.json",
+    "props": {
+     "env": "prod",
+     "provider": "aws",
+     "type": "aws_subnet"
+    }
+   }
+  },
+  {
+   "data": {
+    "id": "subnet-public-a",
+    "name": "subnet-public-a",
+    "group": "Resource",
+    "kind": "subnet",
+    "description": "Subnet subnet-public-a.",
+    "classification": null,
+    "source": "terraform/terraform.tfstate.json",
+    "props": {
+     "env": "prod",
+     "provider": "aws",
+     "type": "aws_subnet"
+    }
+   }
+  },
+  {
+   "data": {
+    "id": "terraform-apply",
+    "name": "terraform-apply",
+    "group": "Pipeline",
+    "kind": "pipeline",
+    "description": "CI/CD pipeline terraform-apply, triggered on push; deploys Terraform-managed infrastructure.",
+    "classification": null,
+    "source": ".github/workflows/terraform-apply.yml",
+    "props": {
+     "paths": "terraform/**",
+     "repo": "example-org/shop-infra",
+     "trigger": "push"
+    }
+   }
+  },
+  {
+   "data": {
+    "id": "vpc-main",
+    "name": "vpc-main",
+    "group": "Resource",
+    "kind": "VPC",
+    "description": "VPC vpc-main.",
+    "classification": null,
+    "source": "terraform/terraform.tfstate.json",
+    "props": {
+     "env": "prod",
+     "provider": "aws",
+     "type": "aws_vpc"
+    }
+   }
+  }
+ ],
+ "edges": [
+  {
+   "data": {
+    "id": "alb-public|DEPENDS_ON|sg-alb",
+    "source": "alb-public",
+    "target": "sg-alb",
+    "rel": "DEPENDS_ON"
+   }
+  },
+  {
+   "data": {
+    "id": "alb-public|DEPENDS_ON|subnet-public-a",
+    "source": "alb-public",
+    "target": "subnet-public-a",
+    "rel": "DEPENDS_ON"
+   }
+  },
+  {
+   "data": {
+    "id": "auth|DEPENDS_ON|sg-app",
+    "source": "auth",
+    "target": "sg-app",
+    "rel": "DEPENDS_ON"
+   }
+  },
+  {
+   "data": {
+    "id": "catalog|DEPENDS_ON|s3-assets",
+    "source": "catalog",
+    "target": "s3-assets",
+    "rel": "DEPENDS_ON"
+   }
+  },
+  {
+   "data": {
+    "id": "catalog|DEPENDS_ON|sg-app",
+    "source": "catalog",
+    "target": "sg-app",
+    "rel": "DEPENDS_ON"
+   }
+  },
+  {
+   "data": {
+    "id": "catalog|READS_FROM|catalog-db",
+    "source": "catalog",
+    "target": "catalog-db",
+    "rel": "READS_FROM"
+   }
+  },
+  {
+   "data": {
+    "id": "catalog|WRITES_TO|catalog-db",
+    "source": "catalog",
+    "target": "catalog-db",
+    "rel": "WRITES_TO"
+   }
+  },
+  {
+   "data": {
+    "id": "catalog-db|DEPENDS_ON|sg-db",
+    "source": "catalog-db",
+    "target": "sg-db",
+    "rel": "DEPENDS_ON"
+   }
+  },
+  {
+   "data": {
+    "id": "catalog-db|DEPENDS_ON|subnet-private-a",
+    "source": "catalog-db",
+    "target": "subnet-private-a",
+    "rel": "DEPENDS_ON"
+   }
+  },
+  {
+   "data": {
+    "id": "catalog-db|DEPENDS_ON|subnet-private-b",
+    "source": "catalog-db",
+    "target": "subnet-private-b",
+    "rel": "DEPENDS_ON"
+   }
+  },
+  {
+   "data": {
+    "id": "checkout|DEPENDS_ON|auth",
+    "source": "checkout",
+    "target": "auth",
+    "rel": "DEPENDS_ON"
+   }
+  },
+  {
+   "data": {
+    "id": "checkout|DEPENDS_ON|iam-role-checkout",
+    "source": "checkout",
+    "target": "iam-role-checkout",
+    "rel": "DEPENDS_ON"
+   }
+  },
+  {
+   "data": {
+    "id": "checkout|DEPENDS_ON|payments",
+    "source": "checkout",
+    "target": "payments",
+    "rel": "DEPENDS_ON"
+   }
+  },
+  {
+   "data": {
+    "id": "checkout|DEPENDS_ON|sg-app",
+    "source": "checkout",
+    "target": "sg-app",
+    "rel": "DEPENDS_ON"
+   }
+  },
+  {
+   "data": {
+    "id": "checkout|READS_FROM|orders-db",
+    "source": "checkout",
+    "target": "orders-db",
+    "rel": "READS_FROM"
+   }
+  },
+  {
+   "data": {
+    "id": "checkout|READS_FROM|redis-cache",
+    "source": "checkout",
+    "target": "redis-cache",
+    "rel": "READS_FROM"
+   }
+  },
+  {
+   "data": {
+    "id": "checkout|WRITES_TO|orders-db",
+    "source": "checkout",
+    "target": "orders-db",
+    "rel": "WRITES_TO"
+   }
+  },
+  {
+   "data": {
+    "id": "checkout|WRITES_TO|redis-cache",
+    "source": "checkout",
+    "target": "redis-cache",
+    "rel": "WRITES_TO"
+   }
+  },
+  {
+   "data": {
+    "id": "chg-0398|MODIFIES|iam-role-checkout",
+    "source": "chg-0398",
+    "target": "iam-role-checkout",
+    "rel": "MODIFIES"
+   }
+  },
+  {
+   "data": {
+    "id": "chg-0398|PRODUCED_BY|terraform-apply",
+    "source": "chg-0398",
+    "target": "terraform-apply",
+    "rel": "PRODUCED_BY"
+   }
+  },
+  {
+   "data": {
+    "id": "chg-0401|MODIFIES|redis-cache",
+    "source": "chg-0401",
+    "target": "redis-cache",
+    "rel": "MODIFIES"
+   }
+  },
+  {
+   "data": {
+    "id": "chg-0401|PRODUCED_BY|terraform-apply",
+    "source": "chg-0401",
+    "target": "terraform-apply",
+    "rel": "PRODUCED_BY"
+   }
+  },
+  {
+   "data": {
+    "id": "chg-0405|MODIFIES|orders-db",
+    "source": "chg-0405",
+    "target": "orders-db",
+    "rel": "MODIFIES"
+   }
+  },
+  {
+   "data": {
+    "id": "chg-0405|PRODUCED_BY|terraform-apply",
+    "source": "chg-0405",
+    "target": "terraform-apply",
+    "rel": "PRODUCED_BY"
+   }
+  },
+  {
+   "data": {
+    "id": "chg-0410|MODIFIES|auth",
+    "source": "chg-0410",
+    "target": "auth",
+    "rel": "MODIFIES"
+   }
+  },
+  {
+   "data": {
+    "id": "chg-0411|MODIFIES|catalog",
+    "source": "chg-0411",
+    "target": "catalog",
+    "rel": "MODIFIES"
+   }
+  },
+  {
+   "data": {
+    "id": "chg-0411|PRODUCED_BY|deploy-catalog",
+    "source": "chg-0411",
+    "target": "deploy-catalog",
+    "rel": "PRODUCED_BY"
+   }
+  },
+  {
+   "data": {
+    "id": "chg-0412|MODIFIES|sg-payments",
+    "source": "chg-0412",
+    "target": "sg-payments",
+    "rel": "MODIFIES"
+   }
+  },
+  {
+   "data": {
+    "id": "chg-0412|PRODUCED_BY|terraform-apply",
+    "source": "chg-0412",
+    "target": "terraform-apply",
+    "rel": "PRODUCED_BY"
+   }
+  },
+  {
+   "data": {
+    "id": "chg-0413|MODIFIES|notifications",
+    "source": "chg-0413",
+    "target": "notifications",
+    "rel": "MODIFIES"
+   }
+  },
+  {
+   "data": {
+    "id": "chg-0414|PRODUCED_BY|deploy-checkout",
+    "source": "chg-0414",
+    "target": "deploy-checkout",
+    "rel": "PRODUCED_BY"
+   }
+  },
+  {
+   "data": {
+    "id": "deploy-catalog|DEPLOYS|catalog",
+    "source": "deploy-catalog",
+    "target": "catalog",
+    "rel": "DEPLOYS"
+   }
+  },
+  {
+   "data": {
+    "id": "deploy-checkout|DEPLOYS|checkout",
+    "source": "deploy-checkout",
+    "target": "checkout",
+    "rel": "DEPLOYS"
+   }
+  },
+  {
+   "data": {
+    "id": "deploy-payments|DEPLOYS|payments",
+    "source": "deploy-payments",
+    "target": "payments",
+    "rel": "DEPLOYS"
+   }
+  },
+  {
+   "data": {
+    "id": "eks-cluster|DEPENDS_ON|sg-app",
+    "source": "eks-cluster",
+    "target": "sg-app",
+    "rel": "DEPENDS_ON"
+   }
+  },
+  {
+   "data": {
+    "id": "eks-cluster|DEPENDS_ON|subnet-private-a",
+    "source": "eks-cluster",
+    "target": "subnet-private-a",
+    "rel": "DEPENDS_ON"
+   }
+  },
+  {
+   "data": {
+    "id": "eks-cluster|DEPENDS_ON|subnet-private-b",
+    "source": "eks-cluster",
+    "target": "subnet-private-b",
+    "rel": "DEPENDS_ON"
+   }
+  },
+  {
+   "data": {
+    "id": "eks-cluster|DEPENDS_ON|vpc-main",
+    "source": "eks-cluster",
+    "target": "vpc-main",
+    "rel": "DEPENDS_ON"
+   }
+  },
+  {
+   "data": {
+    "id": "notifications|DEPENDS_ON|sg-app",
+    "source": "notifications",
+    "target": "sg-app",
+    "rel": "DEPENDS_ON"
+   }
+  },
+  {
+   "data": {
+    "id": "notifications|READS_FROM|orders-db",
+    "source": "notifications",
+    "target": "orders-db",
+    "rel": "READS_FROM"
+   }
+  },
+  {
+   "data": {
+    "id": "orders-db|DEPENDS_ON|sg-db",
+    "source": "orders-db",
+    "target": "sg-db",
+    "rel": "DEPENDS_ON"
+   }
+  },
+  {
+   "data": {
+    "id": "orders-db|DEPENDS_ON|subnet-private-a",
+    "source": "orders-db",
+    "target": "subnet-private-a",
+    "rel": "DEPENDS_ON"
+   }
+  },
+  {
+   "data": {
+    "id": "orders-db|DEPENDS_ON|subnet-private-b",
+    "source": "orders-db",
+    "target": "subnet-private-b",
+    "rel": "DEPENDS_ON"
+   }
+  },
+  {
+   "data": {
+    "id": "payments|DEPENDS_ON|iam-role-payments",
+    "source": "payments",
+    "target": "iam-role-payments",
+    "rel": "DEPENDS_ON"
+   }
+  },
+  {
+   "data": {
+    "id": "payments|DEPENDS_ON|sg-payments",
+    "source": "payments",
+    "target": "sg-payments",
+    "rel": "DEPENDS_ON"
+   }
+  },
+  {
+   "data": {
+    "id": "payments|READS_FROM|payments-db",
+    "source": "payments",
+    "target": "payments-db",
+    "rel": "READS_FROM"
+   }
+  },
+  {
+   "data": {
+    "id": "payments|WRITES_TO|payments-db",
+    "source": "payments",
+    "target": "payments-db",
+    "rel": "WRITES_TO"
+   }
+  },
+  {
+   "data": {
+    "id": "payments-db|DEPENDS_ON|sg-db",
+    "source": "payments-db",
+    "target": "sg-db",
+    "rel": "DEPENDS_ON"
+   }
+  },
+  {
+   "data": {
+    "id": "payments-db|DEPENDS_ON|subnet-private-a",
+    "source": "payments-db",
+    "target": "subnet-private-a",
+    "rel": "DEPENDS_ON"
+   }
+  },
+  {
+   "data": {
+    "id": "payments-db|DEPENDS_ON|subnet-private-b",
+    "source": "payments-db",
+    "target": "subnet-private-b",
+    "rel": "DEPENDS_ON"
+   }
+  },
+  {
+   "data": {
+    "id": "redis-cache|DEPENDS_ON|sg-app",
+    "source": "redis-cache",
+    "target": "sg-app",
+    "rel": "DEPENDS_ON"
+   }
+  },
+  {
+   "data": {
+    "id": "redis-cache|DEPENDS_ON|subnet-private-a",
+    "source": "redis-cache",
+    "target": "subnet-private-a",
+    "rel": "DEPENDS_ON"
+   }
+  },
+  {
+   "data": {
+    "id": "redis-cache|DEPENDS_ON|subnet-private-b",
+    "source": "redis-cache",
+    "target": "subnet-private-b",
+    "rel": "DEPENDS_ON"
+   }
+  },
+  {
+   "data": {
+    "id": "sg-alb|DEPENDS_ON|vpc-main",
+    "source": "sg-alb",
+    "target": "vpc-main",
+    "rel": "DEPENDS_ON"
+   }
+  },
+  {
+   "data": {
+    "id": "sg-app|DEPENDS_ON|vpc-main",
+    "source": "sg-app",
+    "target": "vpc-main",
+    "rel": "DEPENDS_ON"
+   }
+  },
+  {
+   "data": {
+    "id": "sg-db|DEPENDS_ON|vpc-main",
+    "source": "sg-db",
+    "target": "vpc-main",
+    "rel": "DEPENDS_ON"
+   }
+  },
+  {
+   "data": {
+    "id": "sg-payments|DEPENDS_ON|vpc-main",
+    "source": "sg-payments",
+    "target": "vpc-main",
+    "rel": "DEPENDS_ON"
+   }
+  },
+  {
+   "data": {
+    "id": "storefront|DEPENDS_ON|catalog",
+    "source": "storefront",
+    "target": "catalog",
+    "rel": "DEPENDS_ON"
+   }
+  },
+  {
+   "data": {
+    "id": "storefront|DEPENDS_ON|checkout",
+    "source": "storefront",
+    "target": "checkout",
+    "rel": "DEPENDS_ON"
+   }
+  },
+  {
+   "data": {
+    "id": "storefront|DEPENDS_ON|sg-app",
+    "source": "storefront",
+    "target": "sg-app",
+    "rel": "DEPENDS_ON"
+   }
+  },
+  {
+   "data": {
+    "id": "subnet-private-a|DEPENDS_ON|vpc-main",
+    "source": "subnet-private-a",
+    "target": "vpc-main",
+    "rel": "DEPENDS_ON"
+   }
+  },
+  {
+   "data": {
+    "id": "subnet-private-b|DEPENDS_ON|vpc-main",
+    "source": "subnet-private-b",
+    "target": "vpc-main",
+    "rel": "DEPENDS_ON"
+   }
+  },
+  {
+   "data": {
+    "id": "subnet-public-a|DEPENDS_ON|vpc-main",
+    "source": "subnet-public-a",
+    "target": "vpc-main",
+    "rel": "DEPENDS_ON"
+   }
+  },
+  {
+   "data": {
+    "id": "terraform-apply|DEPLOYS|alb-public",
+    "source": "terraform-apply",
+    "target": "alb-public",
+    "rel": "DEPLOYS"
+   }
+  },
+  {
+   "data": {
+    "id": "terraform-apply|DEPLOYS|catalog-db",
+    "source": "terraform-apply",
+    "target": "catalog-db",
+    "rel": "DEPLOYS"
+   }
+  },
+  {
+   "data": {
+    "id": "terraform-apply|DEPLOYS|eks-cluster",
+    "source": "terraform-apply",
+    "target": "eks-cluster",
+    "rel": "DEPLOYS"
+   }
+  },
+  {
+   "data": {
+    "id": "terraform-apply|DEPLOYS|iam-role-checkout",
+    "source": "terraform-apply",
+    "target": "iam-role-checkout",
+    "rel": "DEPLOYS"
+   }
+  },
+  {
+   "data": {
+    "id": "terraform-apply|DEPLOYS|iam-role-payments",
+    "source": "terraform-apply",
+    "target": "iam-role-payments",
+    "rel": "DEPLOYS"
+   }
+  },
+  {
+   "data": {
+    "id": "terraform-apply|DEPLOYS|orders-db",
+    "source": "terraform-apply",
+    "target": "orders-db",
+    "rel": "DEPLOYS"
+   }
+  },
+  {
+   "data": {
+    "id": "terraform-apply|DEPLOYS|payments-db",
+    "source": "terraform-apply",
+    "target": "payments-db",
+    "rel": "DEPLOYS"
+   }
+  },
+  {
+   "data": {
+    "id": "terraform-apply|DEPLOYS|redis-cache",
+    "source": "terraform-apply",
+    "target": "redis-cache",
+    "rel": "DEPLOYS"
+   }
+  },
+  {
+   "data": {
+    "id": "terraform-apply|DEPLOYS|s3-assets",
+    "source": "terraform-apply",
+    "target": "s3-assets",
+    "rel": "DEPLOYS"
+   }
+  },
+  {
+   "data": {
+    "id": "terraform-apply|DEPLOYS|sg-alb",
+    "source": "terraform-apply",
+    "target": "sg-alb",
+    "rel": "DEPLOYS"
+   }
+  },
+  {
+   "data": {
+    "id": "terraform-apply|DEPLOYS|sg-app",
+    "source": "terraform-apply",
+    "target": "sg-app",
+    "rel": "DEPLOYS"
+   }
+  },
+  {
+   "data": {
+    "id": "terraform-apply|DEPLOYS|sg-db",
+    "source": "terraform-apply",
+    "target": "sg-db",
+    "rel": "DEPLOYS"
+   }
+  },
+  {
+   "data": {
+    "id": "terraform-apply|DEPLOYS|sg-payments",
+    "source": "terraform-apply",
+    "target": "sg-payments",
+    "rel": "DEPLOYS"
+   }
+  },
+  {
+   "data": {
+    "id": "terraform-apply|DEPLOYS|subnet-private-a",
+    "source": "terraform-apply",
+    "target": "subnet-private-a",
+    "rel": "DEPLOYS"
+   }
+  },
+  {
+   "data": {
+    "id": "terraform-apply|DEPLOYS|subnet-private-b",
+    "source": "terraform-apply",
+    "target": "subnet-private-b",
+    "rel": "DEPLOYS"
+   }
+  },
+  {
+   "data": {
+    "id": "terraform-apply|DEPLOYS|subnet-public-a",
+    "source": "terraform-apply",
+    "target": "subnet-public-a",
+    "rel": "DEPLOYS"
+   }
+  },
+  {
+   "data": {
+    "id": "terraform-apply|DEPLOYS|vpc-main",
+    "source": "terraform-apply",
+    "target": "vpc-main",
+    "rel": "DEPLOYS"
+   }
+  }
+ ],
+ "presets": [
+  {
+   "id": "blast:sg-payments",
+   "title": "Blast radius: sg-payments",
+   "question": "What breaks if I change sg-payments?",
+   "kind": "blast_radius",
+   "subject": "sg-payments",
+   "layers": [
+    {
+     "nodes": [
+      "sg-payments"
+     ],
+     "edges": []
+    },
+    {
+     "nodes": [
+      "payments"
+     ],
+     "edges": [
+      "payments|DEPENDS_ON|sg-payments"
+     ]
+    },
+    {
+     "nodes": [
+      "checkout"
+     ],
+     "edges": [
+      "checkout|DEPENDS_ON|payments"
+     ]
+    },
+    {
+     "nodes": [
+      "storefront"
+     ],
+     "edges": [
+      "storefront|DEPENDS_ON|checkout"
+     ]
+    }
+   ],
+   "answers": [
+    {
+     "id": "payments",
+     "title": "payments  ·  1 hop(s)",
+     "detail": "touches PCI data",
+     "path": "payments ─DEPENDS_ON→ sg-payments",
+     "flag": "pci",
+     "nodes": [
+      "payments",
+      "sg-payments"
+     ],
+     "edges": [
+      "payments|DEPENDS_ON|sg-payments"
+     ]
+    },
+    {
+     "id": "checkout",
+     "title": "checkout  ·  2 hop(s)",
+     "detail": "Service, service",
+     "path": "checkout ─DEPENDS_ON→ payments ─DEPENDS_ON→ sg-payments",
+     "flag": null,
+     "nodes": [
+      "checkout",
+      "payments",
+      "sg-payments"
+     ],
+     "edges": [
+      "checkout|DEPENDS_ON|payments",
+      "payments|DEPENDS_ON|sg-payments"
+     ]
+    },
+    {
+     "id": "storefront",
+     "title": "storefront  ·  3 hop(s)",
+     "detail": "Service, service",
+     "path": "storefront ─DEPENDS_ON→ checkout ─DEPENDS_ON→ payments ─DEPENDS_ON→ sg-payments",
+     "flag": null,
+     "nodes": [
+      "storefront",
+      "checkout",
+      "payments",
+      "sg-payments"
+     ],
+     "edges": [
+      "storefront|DEPENDS_ON|checkout",
+      "checkout|DEPENDS_ON|payments",
+      "payments|DEPENDS_ON|sg-payments"
+     ]
+    }
+   ],
+   "focus": [
+    "sg-payments"
+   ],
+   "empty": null,
+   "cypher": "MATCH p = (x:Node {id: $id})<-[:DEPENDS_ON|READS_FROM|WRITES_TO*1..6]-(d:Node)\nRETURN d.id AS id, length(p) AS dist, [r IN relationships(p) | [startNode(r).id, type(r), endNode(r).id]] AS path\nORDER BY dist, id\n\nMATCH (pl:Pipeline)-[:DEPLOYS]->(a:Node)\nWHERE a.id IN $ids\nRETURN pl.id AS pipeline, collect(a.id) AS deploys\nORDER BY pipeline\n\nMATCH (s:Node)-[:READS_FROM|WRITES_TO]->(db:DataStore {classification: 'pci'})\nWHERE s.id IN $ids\nRETURN s.id AS node, collect(DISTINCT db.id) AS datastores\nORDER BY node",
+   "params": {
+    "id": "sg-payments",
+    "ids": [
+     "sg-payments",
+     "payments",
+     "checkout",
+     "storefront"
+    ]
+   }
+  },
+  {
+   "id": "why:checkout",
+   "title": "Root cause: checkout",
+   "question": "Why is checkout failing?",
+   "kind": "root_cause",
+   "subject": "checkout",
+   "layers": [
+    {
+     "nodes": [
+      "chg-0412"
+     ],
+     "edges": []
+    },
+    {
+     "nodes": [
+      "sg-payments"
+     ],
+     "edges": [
+      "chg-0412|MODIFIES|sg-payments"
+     ]
+    },
+    {
+     "nodes": [
+      "payments"
+     ],
+     "edges": [
+      "payments|DEPENDS_ON|sg-payments"
+     ]
+    },
+    {
+     "nodes": [
+      "checkout"
+     ],
+     "edges": [
+      "checkout|DEPENDS_ON|payments"
+     ]
+    }
+   ],
+   "answers": [
+    {
+     "id": "chg-0412",
+     "title": "#1  chg-0412  ·  score 1.67",
+     "detail": "Tighten sg-payments ingress to 10.0.2.0/24  (2026-11-30 14:00:00 UTC, 2 hop(s) from checkout)",
+     "path": "checkout ─DEPENDS_ON→ payments ─DEPENDS_ON→ sg-payments ←MODIFIES─ chg-0412",
+     "flag": "culprit",
+     "nodes": [
+      "checkout",
+      "payments",
+      "sg-payments",
+      "chg-0412"
+     ],
+     "edges": [
+      "checkout|DEPENDS_ON|payments",
+      "payments|DEPENDS_ON|sg-payments",
+      "chg-0412|MODIFIES|sg-payments"
+     ]
+    },
+    {
+     "id": "chg-0410",
+     "title": "#2  chg-0410  ·  score 0.59",
+     "detail": "Scale auth from 3 to 5 replicas  (2026-11-30 10:30:00 UTC, 1 hop(s) from checkout)",
+     "path": "checkout ─DEPENDS_ON→ auth ←MODIFIES─ chg-0410",
+     "flag": null,
+     "nodes": [
+      "checkout",
+      "auth",
+      "chg-0410"
+     ],
+     "edges": [
+      "checkout|DEPENDS_ON|auth",
+      "chg-0410|MODIFIES|auth"
+     ]
+    }
+   ],
+   "focus": [
+    "chg-0412",
+    "checkout"
+   ],
+   "empty": null,
+   "cypher": "MATCH p = (s:Node {id: $id})-[:DEPENDS_ON|READS_FROM|WRITES_TO*0..6]->(n:Node)\nMATCH (c:Change)-[:MODIFIES]->(n)\nWHERE c.ts >= $since AND c.ts <= $at\nRETURN c.id AS change, c.ts AS ts, c.summary AS summary, c.author AS author, c.pr AS pr,\n       n.id AS target, length(p) AS dist, [r IN relationships(p) | [startNode(r).id, type(r), endNode(r).id]] AS path\nORDER BY dist ASC, c.ts DESC\n\nMATCH (c:Change)-[:PRODUCED_BY]->(pl:Pipeline)\nWHERE c.id IN $ids\nRETURN c.id AS change, pl.id AS pipeline",
+   "params": {
+    "id": "checkout",
+    "since": "2026-11-29T16:00:00Z",
+    "at": "2026-11-30T16:00:00Z"
+   }
+  },
+  {
+   "id": "pci",
+   "title": "PCI scope",
+   "question": "What is in PCI scope, and why?",
+   "kind": "pci_scope",
+   "subject": null,
+   "layers": [
+    {
+     "nodes": [
+      "payments-db"
+     ],
+     "edges": []
+    },
+    {
+     "nodes": [
+      "payments",
+      "sg-db",
+      "subnet-private-a",
+      "subnet-private-b"
+     ],
+     "edges": [
+      "payments|READS_FROM|payments-db",
+      "payments-db|DEPENDS_ON|sg-db",
+      "payments-db|DEPENDS_ON|subnet-private-a",
+      "payments-db|DEPENDS_ON|subnet-private-b"
+     ]
+    },
+    {
+     "nodes": [
+      "checkout",
+      "vpc-main"
+     ],
+     "edges": [
+      "checkout|DEPENDS_ON|payments",
+      "subnet-private-b|DEPENDS_ON|vpc-main"
+     ]
+    },
+    {
+     "nodes": [
+      "storefront"
+     ],
+     "edges": [
+      "storefront|DEPENDS_ON|checkout"
+     ]
+    }
+   ],
+   "answers": [
+    {
+     "id": "payments-db",
+     "title": "payments-db  ·  pci store",
+     "detail": "holds PCI data (classification: pci)",
+     "path": "",
+     "flag": "pci",
+     "nodes": [
+      "payments-db"
+     ],
+     "edges": []
+    },
+    {
+     "id": "payments",
+     "title": "payments  ·  consumer",
+     "detail": "reads, writes or depends on a PCI data store",
+     "path": "payments ─READS_FROM→ payments-db",
+     "flag": null,
+     "nodes": [
+      "payments",
+      "payments-db"
+     ],
+     "edges": [
+      "payments|READS_FROM|payments-db"
+     ]
+    },
+    {
+     "id": "checkout",
+     "title": "checkout  ·  consumer",
+     "detail": "reads, writes or depends on a PCI data store",
+     "path": "checkout ─DEPENDS_ON→ payments ─READS_FROM→ payments-db",
+     "flag": null,
+     "nodes": [
+      "checkout",
+      "payments",
+      "payments-db"
+     ],
+     "edges": [
+      "checkout|DEPENDS_ON|payments",
+      "payments|READS_FROM|payments-db"
+     ]
+    },
+    {
+     "id": "storefront",
+     "title": "storefront  ·  consumer",
+     "detail": "reads, writes or depends on a PCI data store",
+     "path": "storefront ─DEPENDS_ON→ checkout ─DEPENDS_ON→ payments ─READS_FROM→ payments-db",
+     "flag": null,
+     "nodes": [
+      "storefront",
+      "checkout",
+      "payments",
+      "payments-db"
+     ],
+     "edges": [
+      "storefront|DEPENDS_ON|checkout",
+      "checkout|DEPENDS_ON|payments",
+      "payments|READS_FROM|payments-db"
+     ]
+    },
+    {
+     "id": "sg-db",
+     "title": "sg-db  ·  infrastructure",
+     "detail": "network/security infrastructure a PCI data store depends on",
+     "path": "payments-db ─DEPENDS_ON→ sg-db",
+     "flag": null,
+     "nodes": [
+      "payments-db",
+      "sg-db"
+     ],
+     "edges": [
+      "payments-db|DEPENDS_ON|sg-db"
+     ]
+    },
+    {
+     "id": "subnet-private-a",
+     "title": "subnet-private-a  ·  infrastructure",
+     "detail": "network/security infrastructure a PCI data store depends on",
+     "path": "payments-db ─DEPENDS_ON→ subnet-private-a",
+     "flag": null,
+     "nodes": [
+      "payments-db",
+      "subnet-private-a"
+     ],
+     "edges": [
+      "payments-db|DEPENDS_ON|subnet-private-a"
+     ]
+    },
+    {
+     "id": "subnet-private-b",
+     "title": "subnet-private-b  ·  infrastructure",
+     "detail": "network/security infrastructure a PCI data store depends on",
+     "path": "payments-db ─DEPENDS_ON→ subnet-private-b",
+     "flag": null,
+     "nodes": [
+      "payments-db",
+      "subnet-private-b"
+     ],
+     "edges": [
+      "payments-db|DEPENDS_ON|subnet-private-b"
+     ]
+    },
+    {
+     "id": "vpc-main",
+     "title": "vpc-main  ·  infrastructure",
+     "detail": "network/security infrastructure a PCI data store depends on",
+     "path": "payments-db ─DEPENDS_ON→ subnet-private-b ─DEPENDS_ON→ vpc-main",
+     "flag": null,
+     "nodes": [
+      "payments-db",
+      "subnet-private-b",
+      "vpc-main"
+     ],
+     "edges": [
+      "payments-db|DEPENDS_ON|subnet-private-b",
+      "subnet-private-b|DEPENDS_ON|vpc-main"
+     ]
+    }
+   ],
+   "focus": [
+    "payments-db"
+   ],
+   "empty": null,
+   "cypher": "MATCH (db:DataStore {classification: 'pci'})\nRETURN db.id AS id\nORDER BY id\n\nMATCH p = (s:Node)-[:DEPENDS_ON|READS_FROM|WRITES_TO*1..3]->(db:DataStore {classification: 'pci'})\nRETURN s.id AS id, db.id AS store, length(p) AS dist, [r IN relationships(p) | [startNode(r).id, type(r), endNode(r).id]] AS path\nORDER BY dist, id\n\nMATCH p = (db:DataStore {classification: 'pci'})-[:DEPENDS_ON*1..2]->(i:Resource)\nRETURN i.id AS id, db.id AS store, length(p) AS dist, [r IN relationships(p) | [startNode(r).id, type(r), endNode(r).id]] AS path\nORDER BY dist, id",
+   "params": {}
+  }
+ ],
+ "explore": {
+  "blast": {
+   "auth": {
+    "layers": [
+     {
+      "nodes": [
+       "auth"
+      ],
+      "edges": []
+     },
+     {
+      "nodes": [
+       "checkout"
+      ],
+      "edges": [
+       "checkout|DEPENDS_ON|auth"
+      ]
+     },
+     {
+      "nodes": [
+       "storefront"
+      ],
+      "edges": [
+       "storefront|DEPENDS_ON|checkout"
+      ]
+     }
+    ],
+    "answers": [
+     {
+      "id": "checkout",
+      "title": "checkout  ·  1 hop(s)",
+      "detail": "Service, service",
+      "path": "checkout ─DEPENDS_ON→ auth",
+      "flag": null,
+      "nodes": [
+       "checkout",
+       "auth"
+      ],
+      "edges": [
+       "checkout|DEPENDS_ON|auth"
+      ]
+     },
+     {
+      "id": "storefront",
+      "title": "storefront  ·  2 hop(s)",
+      "detail": "Service, service",
+      "path": "storefront ─DEPENDS_ON→ checkout ─DEPENDS_ON→ auth",
+      "flag": null,
+      "nodes": [
+       "storefront",
+       "checkout",
+       "auth"
+      ],
+      "edges": [
+       "storefront|DEPENDS_ON|checkout",
+       "checkout|DEPENDS_ON|auth"
+      ]
+     }
+    ],
+    "focus": [
+     "auth"
+    ],
+    "empty": null
+   },
+   "catalog": {
+    "layers": [
+     {
+      "nodes": [
+       "catalog"
+      ],
+      "edges": []
+     },
+     {
+      "nodes": [
+       "storefront"
+      ],
+      "edges": [
+       "storefront|DEPENDS_ON|catalog"
+      ]
+     }
+    ],
+    "answers": [
+     {
+      "id": "storefront",
+      "title": "storefront  ·  1 hop(s)",
+      "detail": "Service, service",
+      "path": "storefront ─DEPENDS_ON→ catalog",
+      "flag": null,
+      "nodes": [
+       "storefront",
+       "catalog"
+      ],
+      "edges": [
+       "storefront|DEPENDS_ON|catalog"
+      ]
+     }
+    ],
+    "focus": [
+     "catalog"
+    ],
+    "empty": null
+   },
+   "checkout": {
+    "layers": [
+     {
+      "nodes": [
+       "checkout"
+      ],
+      "edges": []
+     },
+     {
+      "nodes": [
+       "storefront"
+      ],
+      "edges": [
+       "storefront|DEPENDS_ON|checkout"
+      ]
+     }
+    ],
+    "answers": [
+     {
+      "id": "storefront",
+      "title": "storefront  ·  1 hop(s)",
+      "detail": "Service, service",
+      "path": "storefront ─DEPENDS_ON→ checkout",
+      "flag": null,
+      "nodes": [
+       "storefront",
+       "checkout"
+      ],
+      "edges": [
+       "storefront|DEPENDS_ON|checkout"
+      ]
+     }
+    ],
+    "focus": [
+     "checkout"
+    ],
+    "empty": null
+   },
+   "notifications": {
+    "layers": [
+     {
+      "nodes": [
+       "notifications"
+      ],
+      "edges": []
+     }
+    ],
+    "answers": [],
+    "focus": [
+     "notifications"
+    ],
+    "empty": "Nothing depends on notifications, so changing it affects no other node."
+   },
+   "payments": {
+    "layers": [
+     {
+      "nodes": [
+       "payments"
+      ],
+      "edges": []
+     },
+     {
+      "nodes": [
+       "checkout"
+      ],
+      "edges": [
+       "checkout|DEPENDS_ON|payments"
+      ]
+     },
+     {
+      "nodes": [
+       "storefront"
+      ],
+      "edges": [
+       "storefront|DEPENDS_ON|checkout"
+      ]
+     }
+    ],
+    "answers": [
+     {
+      "id": "checkout",
+      "title": "checkout  ·  1 hop(s)",
+      "detail": "Service, service",
+      "path": "checkout ─DEPENDS_ON→ payments",
+      "flag": null,
+      "nodes": [
+       "checkout",
+       "payments"
+      ],
+      "edges": [
+       "checkout|DEPENDS_ON|payments"
+      ]
+     },
+     {
+      "id": "storefront",
+      "title": "storefront  ·  2 hop(s)",
+      "detail": "Service, service",
+      "path": "storefront ─DEPENDS_ON→ checkout ─DEPENDS_ON→ payments",
+      "flag": null,
+      "nodes": [
+       "storefront",
+       "checkout",
+       "payments"
+      ],
+      "edges": [
+       "storefront|DEPENDS_ON|checkout",
+       "checkout|DEPENDS_ON|payments"
+      ]
+     }
+    ],
+    "focus": [
+     "payments"
+    ],
+    "empty": null
+   },
+   "storefront": {
+    "layers": [
+     {
+      "nodes": [
+       "storefront"
+      ],
+      "edges": []
+     }
+    ],
+    "answers": [],
+    "focus": [
+     "storefront"
+    ],
+    "empty": "Nothing depends on storefront, so changing it affects no other node."
+   },
+   "catalog-db": {
+    "layers": [
+     {
+      "nodes": [
+       "catalog-db"
+      ],
+      "edges": []
+     },
+     {
+      "nodes": [
+       "catalog"
+      ],
+      "edges": [
+       "catalog|READS_FROM|catalog-db"
+      ]
+     },
+     {
+      "nodes": [
+       "storefront"
+      ],
+      "edges": [
+       "storefront|DEPENDS_ON|catalog"
+      ]
+     }
+    ],
+    "answers": [
+     {
+      "id": "catalog",
+      "title": "catalog  ·  1 hop(s)",
+      "detail": "Service, service",
+      "path": "catalog ─READS_FROM→ catalog-db",
+      "flag": null,
+      "nodes": [
+       "catalog",
+       "catalog-db"
+      ],
+      "edges": [
+       "catalog|READS_FROM|catalog-db"
+      ]
+     },
+     {
+      "id": "storefront",
+      "title": "storefront  ·  2 hop(s)",
+      "detail": "Service, service",
+      "path": "storefront ─DEPENDS_ON→ catalog ─READS_FROM→ catalog-db",
+      "flag": null,
+      "nodes": [
+       "storefront",
+       "catalog",
+       "catalog-db"
+      ],
+      "edges": [
+       "storefront|DEPENDS_ON|catalog",
+       "catalog|READS_FROM|catalog-db"
+      ]
+     }
+    ],
+    "focus": [
+     "catalog-db"
+    ],
+    "empty": null
+   },
+   "orders-db": {
+    "layers": [
+     {
+      "nodes": [
+       "orders-db"
+      ],
+      "edges": []
+     },
+     {
+      "nodes": [
+       "checkout",
+       "notifications"
+      ],
+      "edges": [
+       "checkout|READS_FROM|orders-db",
+       "notifications|READS_FROM|orders-db"
+      ]
+     },
+     {
+      "nodes": [
+       "storefront"
+      ],
+      "edges": [
+       "storefront|DEPENDS_ON|checkout"
+      ]
+     }
+    ],
+    "answers": [
+     {
+      "id": "checkout",
+      "title": "checkout  ·  1 hop(s)",
+      "detail": "Service, service",
+      "path": "checkout ─READS_FROM→ orders-db",
+      "flag": null,
+      "nodes": [
+       "checkout",
+       "orders-db"
+      ],
+      "edges": [
+       "checkout|READS_FROM|orders-db"
+      ]
+     },
+     {
+      "id": "notifications",
+      "title": "notifications  ·  1 hop(s)",
+      "detail": "Service, service",
+      "path": "notifications ─READS_FROM→ orders-db",
+      "flag": null,
+      "nodes": [
+       "notifications",
+       "orders-db"
+      ],
+      "edges": [
+       "notifications|READS_FROM|orders-db"
+      ]
+     },
+     {
+      "id": "storefront",
+      "title": "storefront  ·  2 hop(s)",
+      "detail": "Service, service",
+      "path": "storefront ─DEPENDS_ON→ checkout ─READS_FROM→ orders-db",
+      "flag": null,
+      "nodes": [
+       "storefront",
+       "checkout",
+       "orders-db"
+      ],
+      "edges": [
+       "storefront|DEPENDS_ON|checkout",
+       "checkout|READS_FROM|orders-db"
+      ]
+     }
+    ],
+    "focus": [
+     "orders-db"
+    ],
+    "empty": null
+   },
+   "payments-db": {
+    "layers": [
+     {
+      "nodes": [
+       "payments-db"
+      ],
+      "edges": []
+     },
+     {
+      "nodes": [
+       "payments"
+      ],
+      "edges": [
+       "payments|READS_FROM|payments-db"
+      ]
+     },
+     {
+      "nodes": [
+       "checkout"
+      ],
+      "edges": [
+       "checkout|DEPENDS_ON|payments"
+      ]
+     },
+     {
+      "nodes": [
+       "storefront"
+      ],
+      "edges": [
+       "storefront|DEPENDS_ON|checkout"
+      ]
+     }
+    ],
+    "answers": [
+     {
+      "id": "payments",
+      "title": "payments  ·  1 hop(s)",
+      "detail": "touches PCI data",
+      "path": "payments ─READS_FROM→ payments-db",
+      "flag": "pci",
+      "nodes": [
+       "payments",
+       "payments-db"
+      ],
+      "edges": [
+       "payments|READS_FROM|payments-db"
+      ]
+     },
+     {
+      "id": "checkout",
+      "title": "checkout  ·  2 hop(s)",
+      "detail": "Service, service",
+      "path": "checkout ─DEPENDS_ON→ payments ─READS_FROM→ payments-db",
+      "flag": null,
+      "nodes": [
+       "checkout",
+       "payments",
+       "payments-db"
+      ],
+      "edges": [
+       "checkout|DEPENDS_ON|payments",
+       "payments|READS_FROM|payments-db"
+      ]
+     },
+     {
+      "id": "storefront",
+      "title": "storefront  ·  3 hop(s)",
+      "detail": "Service, service",
+      "path": "storefront ─DEPENDS_ON→ checkout ─DEPENDS_ON→ payments ─READS_FROM→ payments-db",
+      "flag": null,
+      "nodes": [
+       "storefront",
+       "checkout",
+       "payments",
+       "payments-db"
+      ],
+      "edges": [
+       "storefront|DEPENDS_ON|checkout",
+       "checkout|DEPENDS_ON|payments",
+       "payments|READS_FROM|payments-db"
+      ]
+     }
+    ],
+    "focus": [
+     "payments-db"
+    ],
+    "empty": null
+   },
+   "redis-cache": {
+    "layers": [
+     {
+      "nodes": [
+       "redis-cache"
+      ],
+      "edges": []
+     },
+     {
+      "nodes": [
+       "checkout"
+      ],
+      "edges": [
+       "checkout|READS_FROM|redis-cache"
+      ]
+     },
+     {
+      "nodes": [
+       "storefront"
+      ],
+      "edges": [
+       "storefront|DEPENDS_ON|checkout"
+      ]
+     }
+    ],
+    "answers": [
+     {
+      "id": "checkout",
+      "title": "checkout  ·  1 hop(s)",
+      "detail": "Service, service",
+      "path": "checkout ─READS_FROM→ redis-cache",
+      "flag": null,
+      "nodes": [
+       "checkout",
+       "redis-cache"
+      ],
+      "edges": [
+       "checkout|READS_FROM|redis-cache"
+      ]
+     },
+     {
+      "id": "storefront",
+      "title": "storefront  ·  2 hop(s)",
+      "detail": "Service, service",
+      "path": "storefront ─DEPENDS_ON→ checkout ─READS_FROM→ redis-cache",
+      "flag": null,
+      "nodes": [
+       "storefront",
+       "checkout",
+       "redis-cache"
+      ],
+      "edges": [
+       "storefront|DEPENDS_ON|checkout",
+       "checkout|READS_FROM|redis-cache"
+      ]
+     }
+    ],
+    "focus": [
+     "redis-cache"
+    ],
+    "empty": null
+   },
+   "alb-public": {
+    "layers": [
+     {
+      "nodes": [
+       "alb-public"
+      ],
+      "edges": []
+     }
+    ],
+    "answers": [],
+    "focus": [
+     "alb-public"
+    ],
+    "empty": "Nothing depends on alb-public, so changing it affects no other node."
+   },
+   "eks-cluster": {
+    "layers": [
+     {
+      "nodes": [
+       "eks-cluster"
+      ],
+      "edges": []
+     }
+    ],
+    "answers": [],
+    "focus": [
+     "eks-cluster"
+    ],
+    "empty": "Nothing depends on eks-cluster, so changing it affects no other node."
+   },
+   "iam-role-checkout": {
+    "layers": [
+     {
+      "nodes": [
+       "iam-role-checkout"
+      ],
+      "edges": []
+     },
+     {
+      "nodes": [
+       "checkout"
+      ],
+      "edges": [
+       "checkout|DEPENDS_ON|iam-role-checkout"
+      ]
+     },
+     {
+      "nodes": [
+       "storefront"
+      ],
+      "edges": [
+       "storefront|DEPENDS_ON|checkout"
+      ]
+     }
+    ],
+    "answers": [
+     {
+      "id": "checkout",
+      "title": "checkout  ·  1 hop(s)",
+      "detail": "Service, service",
+      "path": "checkout ─DEPENDS_ON→ iam-role-checkout",
+      "flag": null,
+      "nodes": [
+       "checkout",
+       "iam-role-checkout"
+      ],
+      "edges": [
+       "checkout|DEPENDS_ON|iam-role-checkout"
+      ]
+     },
+     {
+      "id": "storefront",
+      "title": "storefront  ·  2 hop(s)",
+      "detail": "Service, service",
+      "path": "storefront ─DEPENDS_ON→ checkout ─DEPENDS_ON→ iam-role-checkout",
+      "flag": null,
+      "nodes": [
+       "storefront",
+       "checkout",
+       "iam-role-checkout"
+      ],
+      "edges": [
+       "storefront|DEPENDS_ON|checkout",
+       "checkout|DEPENDS_ON|iam-role-checkout"
+      ]
+     }
+    ],
+    "focus": [
+     "iam-role-checkout"
+    ],
+    "empty": null
+   },
+   "iam-role-payments": {
+    "layers": [
+     {
+      "nodes": [
+       "iam-role-payments"
+      ],
+      "edges": []
+     },
+     {
+      "nodes": [
+       "payments"
+      ],
+      "edges": [
+       "payments|DEPENDS_ON|iam-role-payments"
+      ]
+     },
+     {
+      "nodes": [
+       "checkout"
+      ],
+      "edges": [
+       "checkout|DEPENDS_ON|payments"
+      ]
+     },
+     {
+      "nodes": [
+       "storefront"
+      ],
+      "edges": [
+       "storefront|DEPENDS_ON|checkout"
+      ]
+     }
+    ],
+    "answers": [
+     {
+      "id": "payments",
+      "title": "payments  ·  1 hop(s)",
+      "detail": "touches PCI data",
+      "path": "payments ─DEPENDS_ON→ iam-role-payments",
+      "flag": "pci",
+      "nodes": [
+       "payments",
+       "iam-role-payments"
+      ],
+      "edges": [
+       "payments|DEPENDS_ON|iam-role-payments"
+      ]
+     },
+     {
+      "id": "checkout",
+      "title": "checkout  ·  2 hop(s)",
+      "detail": "Service, service",
+      "path": "checkout ─DEPENDS_ON→ payments ─DEPENDS_ON→ iam-role-payments",
+      "flag": null,
+      "nodes": [
+       "checkout",
+       "payments",
+       "iam-role-payments"
+      ],
+      "edges": [
+       "checkout|DEPENDS_ON|payments",
+       "payments|DEPENDS_ON|iam-role-payments"
+      ]
+     },
+     {
+      "id": "storefront",
+      "title": "storefront  ·  3 hop(s)",
+      "detail": "Service, service",
+      "path": "storefront ─DEPENDS_ON→ checkout ─DEPENDS_ON→ payments ─DEPENDS_ON→ iam-role-payments",
+      "flag": null,
+      "nodes": [
+       "storefront",
+       "checkout",
+       "payments",
+       "iam-role-payments"
+      ],
+      "edges": [
+       "storefront|DEPENDS_ON|checkout",
+       "checkout|DEPENDS_ON|payments",
+       "payments|DEPENDS_ON|iam-role-payments"
+      ]
+     }
+    ],
+    "focus": [
+     "iam-role-payments"
+    ],
+    "empty": null
+   },
+   "s3-assets": {
+    "layers": [
+     {
+      "nodes": [
+       "s3-assets"
+      ],
+      "edges": []
+     },
+     {
+      "nodes": [
+       "catalog"
+      ],
+      "edges": [
+       "catalog|DEPENDS_ON|s3-assets"
+      ]
+     },
+     {
+      "nodes": [
+       "storefront"
+      ],
+      "edges": [
+       "storefront|DEPENDS_ON|catalog"
+      ]
+     }
+    ],
+    "answers": [
+     {
+      "id": "catalog",
+      "title": "catalog  ·  1 hop(s)",
+      "detail": "Service, service",
+      "path": "catalog ─DEPENDS_ON→ s3-assets",
+      "flag": null,
+      "nodes": [
+       "catalog",
+       "s3-assets"
+      ],
+      "edges": [
+       "catalog|DEPENDS_ON|s3-assets"
+      ]
+     },
+     {
+      "id": "storefront",
+      "title": "storefront  ·  2 hop(s)",
+      "detail": "Service, service",
+      "path": "storefront ─DEPENDS_ON→ catalog ─DEPENDS_ON→ s3-assets",
+      "flag": null,
+      "nodes": [
+       "storefront",
+       "catalog",
+       "s3-assets"
+      ],
+      "edges": [
+       "storefront|DEPENDS_ON|catalog",
+       "catalog|DEPENDS_ON|s3-assets"
+      ]
+     }
+    ],
+    "focus": [
+     "s3-assets"
+    ],
+    "empty": null
+   },
+   "sg-alb": {
+    "layers": [
+     {
+      "nodes": [
+       "sg-alb"
+      ],
+      "edges": []
+     },
+     {
+      "nodes": [
+       "alb-public"
+      ],
+      "edges": [
+       "alb-public|DEPENDS_ON|sg-alb"
+      ]
+     }
+    ],
+    "answers": [
+     {
+      "id": "alb-public",
+      "title": "alb-public  ·  1 hop(s)",
+      "detail": "Resource, load balancer (ALB)",
+      "path": "alb-public ─DEPENDS_ON→ sg-alb",
+      "flag": null,
+      "nodes": [
+       "alb-public",
+       "sg-alb"
+      ],
+      "edges": [
+       "alb-public|DEPENDS_ON|sg-alb"
+      ]
+     }
+    ],
+    "focus": [
+     "sg-alb"
+    ],
+    "empty": null
+   },
+   "sg-app": {
+    "layers": [
+     {
+      "nodes": [
+       "sg-app"
+      ],
+      "edges": []
+     },
+     {
+      "nodes": [
+       "auth",
+       "catalog",
+       "checkout",
+       "eks-cluster",
+       "notifications",
+       "redis-cache",
+       "storefront"
+      ],
+      "edges": [
+       "auth|DEPENDS_ON|sg-app",
+       "catalog|DEPENDS_ON|sg-app",
+       "checkout|DEPENDS_ON|sg-app",
+       "eks-cluster|DEPENDS_ON|sg-app",
+       "notifications|DEPENDS_ON|sg-app",
+       "redis-cache|DEPENDS_ON|sg-app",
+       "storefront|DEPENDS_ON|sg-app"
+      ]
+     }
+    ],
+    "answers": [
+     {
+      "id": "auth",
+      "title": "auth  ·  1 hop(s)",
+      "detail": "Service, service",
+      "path": "auth ─DEPENDS_ON→ sg-app",
+      "flag": null,
+      "nodes": [
+       "auth",
+       "sg-app"
+      ],
+      "edges": [
+       "auth|DEPENDS_ON|sg-app"
+      ]
+     },
+     {
+      "id": "catalog",
+      "title": "catalog  ·  1 hop(s)",
+      "detail": "Service, service",
+      "path": "catalog ─DEPENDS_ON→ sg-app",
+      "flag": null,
+      "nodes": [
+       "catalog",
+       "sg-app"
+      ],
+      "edges": [
+       "catalog|DEPENDS_ON|sg-app"
+      ]
+     },
+     {
+      "id": "checkout",
+      "title": "checkout  ·  1 hop(s)",
+      "detail": "Service, service",
+      "path": "checkout ─DEPENDS_ON→ sg-app",
+      "flag": null,
+      "nodes": [
+       "checkout",
+       "sg-app"
+      ],
+      "edges": [
+       "checkout|DEPENDS_ON|sg-app"
+      ]
+     },
+     {
+      "id": "eks-cluster",
+      "title": "eks-cluster  ·  1 hop(s)",
+      "detail": "Resource, EKS cluster (Kubernetes)",
+      "path": "eks-cluster ─DEPENDS_ON→ sg-app",
+      "flag": null,
+      "nodes": [
+       "eks-cluster",
+       "sg-app"
+      ],
+      "edges": [
+       "eks-cluster|DEPENDS_ON|sg-app"
+      ]
+     },
+     {
+      "id": "notifications",
+      "title": "notifications  ·  1 hop(s)",
+      "detail": "Service, service",
+      "path": "notifications ─DEPENDS_ON→ sg-app",
+      "flag": null,
+      "nodes": [
+       "notifications",
+       "sg-app"
+      ],
+      "edges": [
+       "notifications|DEPENDS_ON|sg-app"
+      ]
+     },
+     {
+      "id": "redis-cache",
+      "title": "redis-cache  ·  1 hop(s)",
+      "detail": "DataStore, cache (Redis)",
+      "path": "redis-cache ─DEPENDS_ON→ sg-app",
+      "flag": null,
+      "nodes": [
+       "redis-cache",
+       "sg-app"
+      ],
+      "edges": [
+       "redis-cache|DEPENDS_ON|sg-app"
+      ]
+     },
+     {
+      "id": "storefront",
+      "title": "storefront  ·  1 hop(s)",
+      "detail": "Service, service",
+      "path": "storefront ─DEPENDS_ON→ sg-app",
+      "flag": null,
+      "nodes": [
+       "storefront",
+       "sg-app"
+      ],
+      "edges": [
+       "storefront|DEPENDS_ON|sg-app"
+      ]
+     }
+    ],
+    "focus": [
+     "sg-app"
+    ],
+    "empty": null
+   },
+   "sg-db": {
+    "layers": [
+     {
+      "nodes": [
+       "sg-db"
+      ],
+      "edges": []
+     },
+     {
+      "nodes": [
+       "catalog-db",
+       "orders-db",
+       "payments-db"
+      ],
+      "edges": [
+       "catalog-db|DEPENDS_ON|sg-db",
+       "orders-db|DEPENDS_ON|sg-db",
+       "payments-db|DEPENDS_ON|sg-db"
+      ]
+     },
+     {
+      "nodes": [
+       "catalog",
+       "checkout",
+       "notifications",
+       "payments"
+      ],
+      "edges": [
+       "catalog|READS_FROM|catalog-db",
+       "checkout|READS_FROM|orders-db",
+       "notifications|READS_FROM|orders-db",
+       "payments|READS_FROM|payments-db"
+      ]
+     },
+     {
+      "nodes": [
+       "storefront"
+      ],
+      "edges": [
+       "storefront|DEPENDS_ON|checkout"
+      ]
+     }
+    ],
+    "answers": [
+     {
+      "id": "catalog-db",
+      "title": "catalog-db  ·  1 hop(s)",
+      "detail": "DataStore, database (DB)",
+      "path": "catalog-db ─DEPENDS_ON→ sg-db",
+      "flag": null,
+      "nodes": [
+       "catalog-db",
+       "sg-db"
+      ],
+      "edges": [
+       "catalog-db|DEPENDS_ON|sg-db"
+      ]
+     },
+     {
+      "id": "orders-db",
+      "title": "orders-db  ·  1 hop(s)",
+      "detail": "DataStore, database (DB)",
+      "path": "orders-db ─DEPENDS_ON→ sg-db",
+      "flag": null,
+      "nodes": [
+       "orders-db",
+       "sg-db"
+      ],
+      "edges": [
+       "orders-db|DEPENDS_ON|sg-db"
+      ]
+     },
+     {
+      "id": "payments-db",
+      "title": "payments-db  ·  1 hop(s)",
+      "detail": "touches PCI data",
+      "path": "payments-db ─DEPENDS_ON→ sg-db",
+      "flag": "pci",
+      "nodes": [
+       "payments-db",
+       "sg-db"
+      ],
+      "edges": [
+       "payments-db|DEPENDS_ON|sg-db"
+      ]
+     },
+     {
+      "id": "catalog",
+      "title": "catalog  ·  2 hop(s)",
+      "detail": "Service, service",
+      "path": "catalog ─READS_FROM→ catalog-db ─DEPENDS_ON→ sg-db",
+      "flag": null,
+      "nodes": [
+       "catalog",
+       "catalog-db",
+       "sg-db"
+      ],
+      "edges": [
+       "catalog|READS_FROM|catalog-db",
+       "catalog-db|DEPENDS_ON|sg-db"
+      ]
+     },
+     {
+      "id": "checkout",
+      "title": "checkout  ·  2 hop(s)",
+      "detail": "Service, service",
+      "path": "checkout ─READS_FROM→ orders-db ─DEPENDS_ON→ sg-db",
+      "flag": null,
+      "nodes": [
+       "checkout",
+       "orders-db",
+       "sg-db"
+      ],
+      "edges": [
+       "checkout|READS_FROM|orders-db",
+       "orders-db|DEPENDS_ON|sg-db"
+      ]
+     },
+     {
+      "id": "notifications",
+      "title": "notifications  ·  2 hop(s)",
+      "detail": "Service, service",
+      "path": "notifications ─READS_FROM→ orders-db ─DEPENDS_ON→ sg-db",
+      "flag": null,
+      "nodes": [
+       "notifications",
+       "orders-db",
+       "sg-db"
+      ],
+      "edges": [
+       "notifications|READS_FROM|orders-db",
+       "orders-db|DEPENDS_ON|sg-db"
+      ]
+     },
+     {
+      "id": "payments",
+      "title": "payments  ·  2 hop(s)",
+      "detail": "touches PCI data",
+      "path": "payments ─READS_FROM→ payments-db ─DEPENDS_ON→ sg-db",
+      "flag": "pci",
+      "nodes": [
+       "payments",
+       "payments-db",
+       "sg-db"
+      ],
+      "edges": [
+       "payments|READS_FROM|payments-db",
+       "payments-db|DEPENDS_ON|sg-db"
+      ]
+     },
+     {
+      "id": "storefront",
+      "title": "storefront  ·  3 hop(s)",
+      "detail": "Service, service",
+      "path": "storefront ─DEPENDS_ON→ checkout ─READS_FROM→ orders-db ─DEPENDS_ON→ sg-db",
+      "flag": null,
+      "nodes": [
+       "storefront",
+       "checkout",
+       "orders-db",
+       "sg-db"
+      ],
+      "edges": [
+       "storefront|DEPENDS_ON|checkout",
+       "checkout|READS_FROM|orders-db",
+       "orders-db|DEPENDS_ON|sg-db"
+      ]
+     }
+    ],
+    "focus": [
+     "sg-db"
+    ],
+    "empty": null
+   },
+   "sg-payments": {
+    "layers": [
+     {
+      "nodes": [
+       "sg-payments"
+      ],
+      "edges": []
+     },
+     {
+      "nodes": [
+       "payments"
+      ],
+      "edges": [
+       "payments|DEPENDS_ON|sg-payments"
+      ]
+     },
+     {
+      "nodes": [
+       "checkout"
+      ],
+      "edges": [
+       "checkout|DEPENDS_ON|payments"
+      ]
+     },
+     {
+      "nodes": [
+       "storefront"
+      ],
+      "edges": [
+       "storefront|DEPENDS_ON|checkout"
+      ]
+     }
+    ],
+    "answers": [
+     {
+      "id": "payments",
+      "title": "payments  ·  1 hop(s)",
+      "detail": "touches PCI data",
+      "path": "payments ─DEPENDS_ON→ sg-payments",
+      "flag": "pci",
+      "nodes": [
+       "payments",
+       "sg-payments"
+      ],
+      "edges": [
+       "payments|DEPENDS_ON|sg-payments"
+      ]
+     },
+     {
+      "id": "checkout",
+      "title": "checkout  ·  2 hop(s)",
+      "detail": "Service, service",
+      "path": "checkout ─DEPENDS_ON→ payments ─DEPENDS_ON→ sg-payments",
+      "flag": null,
+      "nodes": [
+       "checkout",
+       "payments",
+       "sg-payments"
+      ],
+      "edges": [
+       "checkout|DEPENDS_ON|payments",
+       "payments|DEPENDS_ON|sg-payments"
+      ]
+     },
+     {
+      "id": "storefront",
+      "title": "storefront  ·  3 hop(s)",
+      "detail": "Service, service",
+      "path": "storefront ─DEPENDS_ON→ checkout ─DEPENDS_ON→ payments ─DEPENDS_ON→ sg-payments",
+      "flag": null,
+      "nodes": [
+       "storefront",
+       "checkout",
+       "payments",
+       "sg-payments"
+      ],
+      "edges": [
+       "storefront|DEPENDS_ON|checkout",
+       "checkout|DEPENDS_ON|payments",
+       "payments|DEPENDS_ON|sg-payments"
+      ]
+     }
+    ],
+    "focus": [
+     "sg-payments"
+    ],
+    "empty": null
+   },
+   "subnet-private-a": {
+    "layers": [
+     {
+      "nodes": [
+       "subnet-private-a"
+      ],
+      "edges": []
+     },
+     {
+      "nodes": [
+       "catalog-db",
+       "eks-cluster",
+       "orders-db",
+       "payments-db",
+       "redis-cache"
+      ],
+      "edges": [
+       "catalog-db|DEPENDS_ON|subnet-private-a",
+       "eks-cluster|DEPENDS_ON|subnet-private-a",
+       "orders-db|DEPENDS_ON|subnet-private-a",
+       "payments-db|DEPENDS_ON|subnet-private-a",
+       "redis-cache|DEPENDS_ON|subnet-private-a"
+      ]
+     },
+     {
+      "nodes": [
+       "catalog",
+       "checkout",
+       "notifications",
+       "payments"
+      ],
+      "edges": [
+       "catalog|READS_FROM|catalog-db",
+       "checkout|READS_FROM|redis-cache",
+       "notifications|READS_FROM|orders-db",
+       "payments|READS_FROM|payments-db"
+      ]
+     },
+     {
+      "nodes": [
+       "storefront"
+      ],
+      "edges": [
+       "storefront|DEPENDS_ON|checkout"
+      ]
+     }
+    ],
+    "answers": [
+     {
+      "id": "catalog-db",
+      "title": "catalog-db  ·  1 hop(s)",
+      "detail": "DataStore, database (DB)",
+      "path": "catalog-db ─DEPENDS_ON→ subnet-private-a",
+      "flag": null,
+      "nodes": [
+       "catalog-db",
+       "subnet-private-a"
+      ],
+      "edges": [
+       "catalog-db|DEPENDS_ON|subnet-private-a"
+      ]
+     },
+     {
+      "id": "eks-cluster",
+      "title": "eks-cluster  ·  1 hop(s)",
+      "detail": "Resource, EKS cluster (Kubernetes)",
+      "path": "eks-cluster ─DEPENDS_ON→ subnet-private-a",
+      "flag": null,
+      "nodes": [
+       "eks-cluster",
+       "subnet-private-a"
+      ],
+      "edges": [
+       "eks-cluster|DEPENDS_ON|subnet-private-a"
+      ]
+     },
+     {
+      "id": "orders-db",
+      "title": "orders-db  ·  1 hop(s)",
+      "detail": "DataStore, database (DB)",
+      "path": "orders-db ─DEPENDS_ON→ subnet-private-a",
+      "flag": null,
+      "nodes": [
+       "orders-db",
+       "subnet-private-a"
+      ],
+      "edges": [
+       "orders-db|DEPENDS_ON|subnet-private-a"
+      ]
+     },
+     {
+      "id": "payments-db",
+      "title": "payments-db  ·  1 hop(s)",
+      "detail": "touches PCI data",
+      "path": "payments-db ─DEPENDS_ON→ subnet-private-a",
+      "flag": "pci",
+      "nodes": [
+       "payments-db",
+       "subnet-private-a"
+      ],
+      "edges": [
+       "payments-db|DEPENDS_ON|subnet-private-a"
+      ]
+     },
+     {
+      "id": "redis-cache",
+      "title": "redis-cache  ·  1 hop(s)",
+      "detail": "DataStore, cache (Redis)",
+      "path": "redis-cache ─DEPENDS_ON→ subnet-private-a",
+      "flag": null,
+      "nodes": [
+       "redis-cache",
+       "subnet-private-a"
+      ],
+      "edges": [
+       "redis-cache|DEPENDS_ON|subnet-private-a"
+      ]
+     },
+     {
+      "id": "catalog",
+      "title": "catalog  ·  2 hop(s)",
+      "detail": "Service, service",
+      "path": "catalog ─READS_FROM→ catalog-db ─DEPENDS_ON→ subnet-private-a",
+      "flag": null,
+      "nodes": [
+       "catalog",
+       "catalog-db",
+       "subnet-private-a"
+      ],
+      "edges": [
+       "catalog|READS_FROM|catalog-db",
+       "catalog-db|DEPENDS_ON|subnet-private-a"
+      ]
+     },
+     {
+      "id": "checkout",
+      "title": "checkout  ·  2 hop(s)",
+      "detail": "Service, service",
+      "path": "checkout ─READS_FROM→ redis-cache ─DEPENDS_ON→ subnet-private-a",
+      "flag": null,
+      "nodes": [
+       "checkout",
+       "redis-cache",
+       "subnet-private-a"
+      ],
+      "edges": [
+       "checkout|READS_FROM|redis-cache",
+       "redis-cache|DEPENDS_ON|subnet-private-a"
+      ]
+     },
+     {
+      "id": "notifications",
+      "title": "notifications  ·  2 hop(s)",
+      "detail": "Service, service",
+      "path": "notifications ─READS_FROM→ orders-db ─DEPENDS_ON→ subnet-private-a",
+      "flag": null,
+      "nodes": [
+       "notifications",
+       "orders-db",
+       "subnet-private-a"
+      ],
+      "edges": [
+       "notifications|READS_FROM|orders-db",
+       "orders-db|DEPENDS_ON|subnet-private-a"
+      ]
+     },
+     {
+      "id": "payments",
+      "title": "payments  ·  2 hop(s)",
+      "detail": "touches PCI data",
+      "path": "payments ─READS_FROM→ payments-db ─DEPENDS_ON→ subnet-private-a",
+      "flag": "pci",
+      "nodes": [
+       "payments",
+       "payments-db",
+       "subnet-private-a"
+      ],
+      "edges": [
+       "payments|READS_FROM|payments-db",
+       "payments-db|DEPENDS_ON|subnet-private-a"
+      ]
+     },
+     {
+      "id": "storefront",
+      "title": "storefront  ·  3 hop(s)",
+      "detail": "Service, service",
+      "path": "storefront ─DEPENDS_ON→ checkout ─READS_FROM→ redis-cache ─DEPENDS_ON→ subnet-private-a",
+      "flag": null,
+      "nodes": [
+       "storefront",
+       "checkout",
+       "redis-cache",
+       "subnet-private-a"
+      ],
+      "edges": [
+       "storefront|DEPENDS_ON|checkout",
+       "checkout|READS_FROM|redis-cache",
+       "redis-cache|DEPENDS_ON|subnet-private-a"
+      ]
+     }
+    ],
+    "focus": [
+     "subnet-private-a"
+    ],
+    "empty": null
+   },
+   "subnet-private-b": {
+    "layers": [
+     {
+      "nodes": [
+       "subnet-private-b"
+      ],
+      "edges": []
+     },
+     {
+      "nodes": [
+       "catalog-db",
+       "eks-cluster",
+       "orders-db",
+       "payments-db",
+       "redis-cache"
+      ],
+      "edges": [
+       "catalog-db|DEPENDS_ON|subnet-private-b",
+       "eks-cluster|DEPENDS_ON|subnet-private-b",
+       "orders-db|DEPENDS_ON|subnet-private-b",
+       "payments-db|DEPENDS_ON|subnet-private-b",
+       "redis-cache|DEPENDS_ON|subnet-private-b"
+      ]
+     },
+     {
+      "nodes": [
+       "catalog",
+       "checkout",
+       "notifications",
+       "payments"
+      ],
+      "edges": [
+       "catalog|READS_FROM|catalog-db",
+       "checkout|READS_FROM|redis-cache",
+       "notifications|READS_FROM|orders-db",
+       "payments|READS_FROM|payments-db"
+      ]
+     },
+     {
+      "nodes": [
+       "storefront"
+      ],
+      "edges": [
+       "storefront|DEPENDS_ON|checkout"
+      ]
+     }
+    ],
+    "answers": [
+     {
+      "id": "catalog-db",
+      "title": "catalog-db  ·  1 hop(s)",
+      "detail": "DataStore, database (DB)",
+      "path": "catalog-db ─DEPENDS_ON→ subnet-private-b",
+      "flag": null,
+      "nodes": [
+       "catalog-db",
+       "subnet-private-b"
+      ],
+      "edges": [
+       "catalog-db|DEPENDS_ON|subnet-private-b"
+      ]
+     },
+     {
+      "id": "eks-cluster",
+      "title": "eks-cluster  ·  1 hop(s)",
+      "detail": "Resource, EKS cluster (Kubernetes)",
+      "path": "eks-cluster ─DEPENDS_ON→ subnet-private-b",
+      "flag": null,
+      "nodes": [
+       "eks-cluster",
+       "subnet-private-b"
+      ],
+      "edges": [
+       "eks-cluster|DEPENDS_ON|subnet-private-b"
+      ]
+     },
+     {
+      "id": "orders-db",
+      "title": "orders-db  ·  1 hop(s)",
+      "detail": "DataStore, database (DB)",
+      "path": "orders-db ─DEPENDS_ON→ subnet-private-b",
+      "flag": null,
+      "nodes": [
+       "orders-db",
+       "subnet-private-b"
+      ],
+      "edges": [
+       "orders-db|DEPENDS_ON|subnet-private-b"
+      ]
+     },
+     {
+      "id": "payments-db",
+      "title": "payments-db  ·  1 hop(s)",
+      "detail": "touches PCI data",
+      "path": "payments-db ─DEPENDS_ON→ subnet-private-b",
+      "flag": "pci",
+      "nodes": [
+       "payments-db",
+       "subnet-private-b"
+      ],
+      "edges": [
+       "payments-db|DEPENDS_ON|subnet-private-b"
+      ]
+     },
+     {
+      "id": "redis-cache",
+      "title": "redis-cache  ·  1 hop(s)",
+      "detail": "DataStore, cache (Redis)",
+      "path": "redis-cache ─DEPENDS_ON→ subnet-private-b",
+      "flag": null,
+      "nodes": [
+       "redis-cache",
+       "subnet-private-b"
+      ],
+      "edges": [
+       "redis-cache|DEPENDS_ON|subnet-private-b"
+      ]
+     },
+     {
+      "id": "catalog",
+      "title": "catalog  ·  2 hop(s)",
+      "detail": "Service, service",
+      "path": "catalog ─READS_FROM→ catalog-db ─DEPENDS_ON→ subnet-private-b",
+      "flag": null,
+      "nodes": [
+       "catalog",
+       "catalog-db",
+       "subnet-private-b"
+      ],
+      "edges": [
+       "catalog|READS_FROM|catalog-db",
+       "catalog-db|DEPENDS_ON|subnet-private-b"
+      ]
+     },
+     {
+      "id": "checkout",
+      "title": "checkout  ·  2 hop(s)",
+      "detail": "Service, service",
+      "path": "checkout ─READS_FROM→ redis-cache ─DEPENDS_ON→ subnet-private-b",
+      "flag": null,
+      "nodes": [
+       "checkout",
+       "redis-cache",
+       "subnet-private-b"
+      ],
+      "edges": [
+       "checkout|READS_FROM|redis-cache",
+       "redis-cache|DEPENDS_ON|subnet-private-b"
+      ]
+     },
+     {
+      "id": "notifications",
+      "title": "notifications  ·  2 hop(s)",
+      "detail": "Service, service",
+      "path": "notifications ─READS_FROM→ orders-db ─DEPENDS_ON→ subnet-private-b",
+      "flag": null,
+      "nodes": [
+       "notifications",
+       "orders-db",
+       "subnet-private-b"
+      ],
+      "edges": [
+       "notifications|READS_FROM|orders-db",
+       "orders-db|DEPENDS_ON|subnet-private-b"
+      ]
+     },
+     {
+      "id": "payments",
+      "title": "payments  ·  2 hop(s)",
+      "detail": "touches PCI data",
+      "path": "payments ─READS_FROM→ payments-db ─DEPENDS_ON→ subnet-private-b",
+      "flag": "pci",
+      "nodes": [
+       "payments",
+       "payments-db",
+       "subnet-private-b"
+      ],
+      "edges": [
+       "payments|READS_FROM|payments-db",
+       "payments-db|DEPENDS_ON|subnet-private-b"
+      ]
+     },
+     {
+      "id": "storefront",
+      "title": "storefront  ·  3 hop(s)",
+      "detail": "Service, service",
+      "path": "storefront ─DEPENDS_ON→ checkout ─READS_FROM→ redis-cache ─DEPENDS_ON→ subnet-private-b",
+      "flag": null,
+      "nodes": [
+       "storefront",
+       "checkout",
+       "redis-cache",
+       "subnet-private-b"
+      ],
+      "edges": [
+       "storefront|DEPENDS_ON|checkout",
+       "checkout|READS_FROM|redis-cache",
+       "redis-cache|DEPENDS_ON|subnet-private-b"
+      ]
+     }
+    ],
+    "focus": [
+     "subnet-private-b"
+    ],
+    "empty": null
+   },
+   "subnet-public-a": {
+    "layers": [
+     {
+      "nodes": [
+       "subnet-public-a"
+      ],
+      "edges": []
+     },
+     {
+      "nodes": [
+       "alb-public"
+      ],
+      "edges": [
+       "alb-public|DEPENDS_ON|subnet-public-a"
+      ]
+     }
+    ],
+    "answers": [
+     {
+      "id": "alb-public",
+      "title": "alb-public  ·  1 hop(s)",
+      "detail": "Resource, load balancer (ALB)",
+      "path": "alb-public ─DEPENDS_ON→ subnet-public-a",
+      "flag": null,
+      "nodes": [
+       "alb-public",
+       "subnet-public-a"
+      ],
+      "edges": [
+       "alb-public|DEPENDS_ON|subnet-public-a"
+      ]
+     }
+    ],
+    "focus": [
+     "subnet-public-a"
+    ],
+    "empty": null
+   },
+   "vpc-main": {
+    "layers": [
+     {
+      "nodes": [
+       "vpc-main"
+      ],
+      "edges": []
+     },
+     {
+      "nodes": [
+       "eks-cluster",
+       "sg-alb",
+       "sg-app",
+       "sg-db",
+       "sg-payments",
+       "subnet-private-a",
+       "subnet-private-b",
+       "subnet-public-a"
+      ],
+      "edges": [
+       "eks-cluster|DEPENDS_ON|vpc-main",
+       "sg-alb|DEPENDS_ON|vpc-main",
+       "sg-app|DEPENDS_ON|vpc-main",
+       "sg-db|DEPENDS_ON|vpc-main",
+       "sg-payments|DEPENDS_ON|vpc-main",
+       "subnet-private-a|DEPENDS_ON|vpc-main",
+       "subnet-private-b|DEPENDS_ON|vpc-main",
+       "subnet-public-a|DEPENDS_ON|vpc-main"
+      ]
+     },
+     {
+      "nodes": [
+       "alb-public",
+       "auth",
+       "catalog",
+       "catalog-db",
+       "checkout",
+       "notifications",
+       "orders-db",
+       "payments",
+       "payments-db",
+       "redis-cache",
+       "storefront"
+      ],
+      "edges": [
+       "alb-public|DEPENDS_ON|subnet-public-a",
+       "auth|DEPENDS_ON|sg-app",
+       "catalog|DEPENDS_ON|sg-app",
+       "catalog-db|DEPENDS_ON|subnet-private-b",
+       "checkout|DEPENDS_ON|sg-app",
+       "notifications|DEPENDS_ON|sg-app",
+       "orders-db|DEPENDS_ON|subnet-private-b",
+       "payments|DEPENDS_ON|sg-payments",
+       "payments-db|DEPENDS_ON|subnet-private-b",
+       "redis-cache|DEPENDS_ON|subnet-private-b",
+       "storefront|DEPENDS_ON|sg-app"
+      ]
+     }
+    ],
+    "answers": [
+     {
+      "id": "eks-cluster",
+      "title": "eks-cluster  ·  1 hop(s)",
+      "detail": "Resource, EKS cluster (Kubernetes)",
+      "path": "eks-cluster ─DEPENDS_ON→ vpc-main",
+      "flag": null,
+      "nodes": [
+       "eks-cluster",
+       "vpc-main"
+      ],
+      "edges": [
+       "eks-cluster|DEPENDS_ON|vpc-main"
+      ]
+     },
+     {
+      "id": "sg-alb",
+      "title": "sg-alb  ·  1 hop(s)",
+      "detail": "Resource, security group (firewall)",
+      "path": "sg-alb ─DEPENDS_ON→ vpc-main",
+      "flag": null,
+      "nodes": [
+       "sg-alb",
+       "vpc-main"
+      ],
+      "edges": [
+       "sg-alb|DEPENDS_ON|vpc-main"
+      ]
+     },
+     {
+      "id": "sg-app",
+      "title": "sg-app  ·  1 hop(s)",
+      "detail": "Resource, security group (firewall)",
+      "path": "sg-app ─DEPENDS_ON→ vpc-main",
+      "flag": null,
+      "nodes": [
+       "sg-app",
+       "vpc-main"
+      ],
+      "edges": [
+       "sg-app|DEPENDS_ON|vpc-main"
+      ]
+     },
+     {
+      "id": "sg-db",
+      "title": "sg-db  ·  1 hop(s)",
+      "detail": "Resource, security group (firewall)",
+      "path": "sg-db ─DEPENDS_ON→ vpc-main",
+      "flag": null,
+      "nodes": [
+       "sg-db",
+       "vpc-main"
+      ],
+      "edges": [
+       "sg-db|DEPENDS_ON|vpc-main"
+      ]
+     },
+     {
+      "id": "sg-payments",
+      "title": "sg-payments  ·  1 hop(s)",
+      "detail": "Resource, security group (firewall)",
+      "path": "sg-payments ─DEPENDS_ON→ vpc-main",
+      "flag": null,
+      "nodes": [
+       "sg-payments",
+       "vpc-main"
+      ],
+      "edges": [
+       "sg-payments|DEPENDS_ON|vpc-main"
+      ]
+     },
+     {
+      "id": "subnet-private-a",
+      "title": "subnet-private-a  ·  1 hop(s)",
+      "detail": "Resource, subnet",
+      "path": "subnet-private-a ─DEPENDS_ON→ vpc-main",
+      "flag": null,
+      "nodes": [
+       "subnet-private-a",
+       "vpc-main"
+      ],
+      "edges": [
+       "subnet-private-a|DEPENDS_ON|vpc-main"
+      ]
+     },
+     {
+      "id": "subnet-private-b",
+      "title": "subnet-private-b  ·  1 hop(s)",
+      "detail": "Resource, subnet",
+      "path": "subnet-private-b ─DEPENDS_ON→ vpc-main",
+      "flag": null,
+      "nodes": [
+       "subnet-private-b",
+       "vpc-main"
+      ],
+      "edges": [
+       "subnet-private-b|DEPENDS_ON|vpc-main"
+      ]
+     },
+     {
+      "id": "subnet-public-a",
+      "title": "subnet-public-a  ·  1 hop(s)",
+      "detail": "Resource, subnet",
+      "path": "subnet-public-a ─DEPENDS_ON→ vpc-main",
+      "flag": null,
+      "nodes": [
+       "subnet-public-a",
+       "vpc-main"
+      ],
+      "edges": [
+       "subnet-public-a|DEPENDS_ON|vpc-main"
+      ]
+     },
+     {
+      "id": "alb-public",
+      "title": "alb-public  ·  2 hop(s)",
+      "detail": "Resource, load balancer (ALB)",
+      "path": "alb-public ─DEPENDS_ON→ subnet-public-a ─DEPENDS_ON→ vpc-main",
+      "flag": null,
+      "nodes": [
+       "alb-public",
+       "subnet-public-a",
+       "vpc-main"
+      ],
+      "edges": [
+       "alb-public|DEPENDS_ON|subnet-public-a",
+       "subnet-public-a|DEPENDS_ON|vpc-main"
+      ]
+     },
+     {
+      "id": "auth",
+      "title": "auth  ·  2 hop(s)",
+      "detail": "Service, service",
+      "path": "auth ─DEPENDS_ON→ sg-app ─DEPENDS_ON→ vpc-main",
+      "flag": null,
+      "nodes": [
+       "auth",
+       "sg-app",
+       "vpc-main"
+      ],
+      "edges": [
+       "auth|DEPENDS_ON|sg-app",
+       "sg-app|DEPENDS_ON|vpc-main"
+      ]
+     },
+     {
+      "id": "catalog",
+      "title": "catalog  ·  2 hop(s)",
+      "detail": "Service, service",
+      "path": "catalog ─DEPENDS_ON→ sg-app ─DEPENDS_ON→ vpc-main",
+      "flag": null,
+      "nodes": [
+       "catalog",
+       "sg-app",
+       "vpc-main"
+      ],
+      "edges": [
+       "catalog|DEPENDS_ON|sg-app",
+       "sg-app|DEPENDS_ON|vpc-main"
+      ]
+     },
+     {
+      "id": "catalog-db",
+      "title": "catalog-db  ·  2 hop(s)",
+      "detail": "DataStore, database (DB)",
+      "path": "catalog-db ─DEPENDS_ON→ subnet-private-b ─DEPENDS_ON→ vpc-main",
+      "flag": null,
+      "nodes": [
+       "catalog-db",
+       "subnet-private-b",
+       "vpc-main"
+      ],
+      "edges": [
+       "catalog-db|DEPENDS_ON|subnet-private-b",
+       "subnet-private-b|DEPENDS_ON|vpc-main"
+      ]
+     },
+     {
+      "id": "checkout",
+      "title": "checkout  ·  2 hop(s)",
+      "detail": "Service, service",
+      "path": "checkout ─DEPENDS_ON→ sg-app ─DEPENDS_ON→ vpc-main",
+      "flag": null,
+      "nodes": [
+       "checkout",
+       "sg-app",
+       "vpc-main"
+      ],
+      "edges": [
+       "checkout|DEPENDS_ON|sg-app",
+       "sg-app|DEPENDS_ON|vpc-main"
+      ]
+     },
+     {
+      "id": "notifications",
+      "title": "notifications  ·  2 hop(s)",
+      "detail": "Service, service",
+      "path": "notifications ─DEPENDS_ON→ sg-app ─DEPENDS_ON→ vpc-main",
+      "flag": null,
+      "nodes": [
+       "notifications",
+       "sg-app",
+       "vpc-main"
+      ],
+      "edges": [
+       "notifications|DEPENDS_ON|sg-app",
+       "sg-app|DEPENDS_ON|vpc-main"
+      ]
+     },
+     {
+      "id": "orders-db",
+      "title": "orders-db  ·  2 hop(s)",
+      "detail": "DataStore, database (DB)",
+      "path": "orders-db ─DEPENDS_ON→ subnet-private-b ─DEPENDS_ON→ vpc-main",
+      "flag": null,
+      "nodes": [
+       "orders-db",
+       "subnet-private-b",
+       "vpc-main"
+      ],
+      "edges": [
+       "orders-db|DEPENDS_ON|subnet-private-b",
+       "subnet-private-b|DEPENDS_ON|vpc-main"
+      ]
+     },
+     {
+      "id": "payments",
+      "title": "payments  ·  2 hop(s)",
+      "detail": "touches PCI data",
+      "path": "payments ─DEPENDS_ON→ sg-payments ─DEPENDS_ON→ vpc-main",
+      "flag": "pci",
+      "nodes": [
+       "payments",
+       "sg-payments",
+       "vpc-main"
+      ],
+      "edges": [
+       "payments|DEPENDS_ON|sg-payments",
+       "sg-payments|DEPENDS_ON|vpc-main"
+      ]
+     },
+     {
+      "id": "payments-db",
+      "title": "payments-db  ·  2 hop(s)",
+      "detail": "touches PCI data",
+      "path": "payments-db ─DEPENDS_ON→ subnet-private-b ─DEPENDS_ON→ vpc-main",
+      "flag": "pci",
+      "nodes": [
+       "payments-db",
+       "subnet-private-b",
+       "vpc-main"
+      ],
+      "edges": [
+       "payments-db|DEPENDS_ON|subnet-private-b",
+       "subnet-private-b|DEPENDS_ON|vpc-main"
+      ]
+     },
+     {
+      "id": "redis-cache",
+      "title": "redis-cache  ·  2 hop(s)",
+      "detail": "DataStore, cache (Redis)",
+      "path": "redis-cache ─DEPENDS_ON→ subnet-private-b ─DEPENDS_ON→ vpc-main",
+      "flag": null,
+      "nodes": [
+       "redis-cache",
+       "subnet-private-b",
+       "vpc-main"
+      ],
+      "edges": [
+       "redis-cache|DEPENDS_ON|subnet-private-b",
+       "subnet-private-b|DEPENDS_ON|vpc-main"
+      ]
+     },
+     {
+      "id": "storefront",
+      "title": "storefront  ·  2 hop(s)",
+      "detail": "Service, service",
+      "path": "storefront ─DEPENDS_ON→ sg-app ─DEPENDS_ON→ vpc-main",
+      "flag": null,
+      "nodes": [
+       "storefront",
+       "sg-app",
+       "vpc-main"
+      ],
+      "edges": [
+       "storefront|DEPENDS_ON|sg-app",
+       "sg-app|DEPENDS_ON|vpc-main"
+      ]
+     }
+    ],
+    "focus": [
+     "vpc-main"
+    ],
+    "empty": null
+   }
+  },
+  "why": {
+   "auth": {
+    "layers": [
+     {
+      "nodes": [
+       "chg-0410"
+      ],
+      "edges": []
+     },
+     {
+      "nodes": [
+       "auth"
+      ],
+      "edges": [
+       "chg-0410|MODIFIES|auth"
+      ]
+     }
+    ],
+    "answers": [
+     {
+      "id": "chg-0410",
+      "title": "#1  chg-0410  ·  score 0.89",
+      "detail": "Scale auth from 3 to 5 replicas  (2026-11-30 10:30:00 UTC, 0 hop(s) from auth)",
+      "path": "chg-0410 ─MODIFIES→ auth",
+      "flag": "culprit",
+      "nodes": [
+       "chg-0410",
+       "auth"
+      ],
+      "edges": [
+       "chg-0410|MODIFIES|auth"
+      ]
+     }
+    ],
+    "focus": [
+     "chg-0410",
+     "auth"
+    ],
+    "empty": null
+   },
+   "catalog": {
+    "layers": [
+     {
+      "nodes": [
+       "chg-0411"
+      ],
+      "edges": []
+     },
+     {
+      "nodes": [
+       "catalog"
+      ],
+      "edges": [
+       "chg-0411|MODIFIES|catalog"
+      ]
+     }
+    ],
+    "answers": [
+     {
+      "id": "chg-0411",
+      "title": "#1  chg-0411  ·  score 0.87",
+      "detail": "Bump catalog image to 2.8.1  (2026-11-30 09:30:00 UTC, 0 hop(s) from catalog)",
+      "path": "chg-0411 ─MODIFIES→ catalog",
+      "flag": "culprit",
+      "nodes": [
+       "chg-0411",
+       "catalog"
+      ],
+      "edges": [
+       "chg-0411|MODIFIES|catalog"
+      ]
+     }
+    ],
+    "focus": [
+     "chg-0411",
+     "catalog"
+    ],
+    "empty": null
+   },
+   "checkout": {
+    "layers": [
+     {
+      "nodes": [
+       "chg-0412"
+      ],
+      "edges": []
+     },
+     {
+      "nodes": [
+       "sg-payments"
+      ],
+      "edges": [
+       "chg-0412|MODIFIES|sg-payments"
+      ]
+     },
+     {
+      "nodes": [
+       "payments"
+      ],
+      "edges": [
+       "payments|DEPENDS_ON|sg-payments"
+      ]
+     },
+     {
+      "nodes": [
+       "checkout"
+      ],
+      "edges": [
+       "checkout|DEPENDS_ON|payments"
+      ]
+     }
+    ],
+    "answers": [
+     {
+      "id": "chg-0412",
+      "title": "#1  chg-0412  ·  score 1.67",
+      "detail": "Tighten sg-payments ingress to 10.0.2.0/24  (2026-11-30 14:00:00 UTC, 2 hop(s) from checkout)",
+      "path": "checkout ─DEPENDS_ON→ payments ─DEPENDS_ON→ sg-payments ←MODIFIES─ chg-0412",
+      "flag": "culprit",
+      "nodes": [
+       "checkout",
+       "payments",
+       "sg-payments",
+       "chg-0412"
+      ],
+      "edges": [
+       "checkout|DEPENDS_ON|payments",
+       "payments|DEPENDS_ON|sg-payments",
+       "chg-0412|MODIFIES|sg-payments"
+      ]
+     },
+     {
+      "id": "chg-0410",
+      "title": "#2  chg-0410  ·  score 0.59",
+      "detail": "Scale auth from 3 to 5 replicas  (2026-11-30 10:30:00 UTC, 1 hop(s) from checkout)",
+      "path": "checkout ─DEPENDS_ON→ auth ←MODIFIES─ chg-0410",
+      "flag": null,
+      "nodes": [
+       "checkout",
+       "auth",
+       "chg-0410"
+      ],
+      "edges": [
+       "checkout|DEPENDS_ON|auth",
+       "chg-0410|MODIFIES|auth"
+      ]
+     }
+    ],
+    "focus": [
+     "chg-0412",
+     "checkout"
+    ],
+    "empty": null
+   },
+   "notifications": {
+    "layers": [
+     {
+      "nodes": [
+       "chg-0413"
+      ],
+      "edges": []
+     },
+     {
+      "nodes": [
+       "notifications"
+      ],
+      "edges": [
+       "chg-0413|MODIFIES|notifications"
+      ]
+     }
+    ],
+    "answers": [
+     {
+      "id": "chg-0413",
+      "title": "#1  chg-0413  ·  score 0.92",
+      "detail": "Notifications: raise email batch size from 50 to 200  (2026-11-30 12:15:00 UTC, 0 hop(s) from notifications)",
+      "path": "chg-0413 ─MODIFIES→ notifications",
+      "flag": "culprit",
+      "nodes": [
+       "chg-0413",
+       "notifications"
+      ],
+      "edges": [
+       "chg-0413|MODIFIES|notifications"
+      ]
+     }
+    ],
+    "focus": [
+     "chg-0413",
+     "notifications"
+    ],
+    "empty": null
+   },
+   "payments": {
+    "layers": [
+     {
+      "nodes": [
+       "chg-0412"
+      ],
+      "edges": []
+     },
+     {
+      "nodes": [
+       "sg-payments"
+      ],
+      "edges": [
+       "chg-0412|MODIFIES|sg-payments"
+      ]
+     },
+     {
+      "nodes": [
+       "payments"
+      ],
+      "edges": [
+       "payments|DEPENDS_ON|sg-payments"
+      ]
+     }
+    ],
+    "answers": [
+     {
+      "id": "chg-0412",
+      "title": "#1  chg-0412  ·  score 1.97",
+      "detail": "Tighten sg-payments ingress to 10.0.2.0/24  (2026-11-30 14:00:00 UTC, 1 hop(s) from payments)",
+      "path": "payments ─DEPENDS_ON→ sg-payments ←MODIFIES─ chg-0412",
+      "flag": "culprit",
+      "nodes": [
+       "payments",
+       "sg-payments",
+       "chg-0412"
+      ],
+      "edges": [
+       "payments|DEPENDS_ON|sg-payments",
+       "chg-0412|MODIFIES|sg-payments"
+      ]
+     }
+    ],
+    "focus": [
+     "chg-0412",
+     "payments"
+    ],
+    "empty": null
+   },
+   "storefront": {
+    "layers": [
+     {
+      "nodes": [
+       "chg-0412"
+      ],
+      "edges": []
+     },
+     {
+      "nodes": [
+       "sg-payments"
+      ],
+      "edges": [
+       "chg-0412|MODIFIES|sg-payments"
+      ]
+     },
+     {
+      "nodes": [
+       "payments"
+      ],
+      "edges": [
+       "payments|DEPENDS_ON|sg-payments"
+      ]
+     },
+     {
+      "nodes": [
+       "checkout"
+      ],
+      "edges": [
+       "checkout|DEPENDS_ON|payments"
+      ]
+     },
+     {
+      "nodes": [
+       "storefront"
+      ],
+      "edges": [
+       "storefront|DEPENDS_ON|checkout"
+      ]
+     }
+    ],
+    "answers": [
+     {
+      "id": "chg-0412",
+      "title": "#1  chg-0412  ·  score 1.52",
+      "detail": "Tighten sg-payments ingress to 10.0.2.0/24  (2026-11-30 14:00:00 UTC, 3 hop(s) from storefront)",
+      "path": "storefront ─DEPENDS_ON→ checkout ─DEPENDS_ON→ payments ─DEPENDS_ON→ sg-payments ←MODIFIES─ chg-0412",
+      "flag": "culprit",
+      "nodes": [
+       "storefront",
+       "checkout",
+       "payments",
+       "sg-payments",
+       "chg-0412"
+      ],
+      "edges": [
+       "storefront|DEPENDS_ON|checkout",
+       "checkout|DEPENDS_ON|payments",
+       "payments|DEPENDS_ON|sg-payments",
+       "chg-0412|MODIFIES|sg-payments"
+      ]
+     },
+     {
+      "id": "chg-0411",
+      "title": "#2  chg-0411  ·  score 0.57",
+      "detail": "Bump catalog image to 2.8.1  (2026-11-30 09:30:00 UTC, 1 hop(s) from storefront)",
+      "path": "storefront ─DEPENDS_ON→ catalog ←MODIFIES─ chg-0411",
+      "flag": null,
+      "nodes": [
+       "storefront",
+       "catalog",
+       "chg-0411"
+      ],
+      "edges": [
+       "storefront|DEPENDS_ON|catalog",
+       "chg-0411|MODIFIES|catalog"
+      ]
+     },
+     {
+      "id": "chg-0410",
+      "title": "#3  chg-0410  ·  score 0.49",
+      "detail": "Scale auth from 3 to 5 replicas  (2026-11-30 10:30:00 UTC, 2 hop(s) from storefront)",
+      "path": "storefront ─DEPENDS_ON→ checkout ─DEPENDS_ON→ auth ←MODIFIES─ chg-0410",
+      "flag": null,
+      "nodes": [
+       "storefront",
+       "checkout",
+       "auth",
+       "chg-0410"
+      ],
+      "edges": [
+       "storefront|DEPENDS_ON|checkout",
+       "checkout|DEPENDS_ON|auth",
+       "chg-0410|MODIFIES|auth"
+      ]
+     }
+    ],
+    "focus": [
+     "chg-0412",
+     "storefront"
+    ],
+    "empty": null
+   },
+   "catalog-db": {
+    "layers": [
+     {
+      "nodes": [
+       "catalog-db"
+      ],
+      "edges": []
+     }
+    ],
+    "answers": [],
+    "focus": [
+     "catalog-db"
+    ],
+    "empty": "No changes to catalog-db, or to anything it depends on, between 2026-11-29T16:00:00Z and 2026-11-30T16:00:00Z. On the command line, try a longer window: tremlo why catalog-db --window 72h."
+   },
+   "orders-db": {
+    "layers": [
+     {
+      "nodes": [
+       "orders-db"
+      ],
+      "edges": []
+     }
+    ],
+    "answers": [],
+    "focus": [
+     "orders-db"
+    ],
+    "empty": "No changes to orders-db, or to anything it depends on, between 2026-11-29T16:00:00Z and 2026-11-30T16:00:00Z. On the command line, try a longer window: tremlo why orders-db --window 72h."
+   },
+   "payments-db": {
+    "layers": [
+     {
+      "nodes": [
+       "payments-db"
+      ],
+      "edges": []
+     }
+    ],
+    "answers": [],
+    "focus": [
+     "payments-db"
+    ],
+    "empty": "No changes to payments-db, or to anything it depends on, between 2026-11-29T16:00:00Z and 2026-11-30T16:00:00Z. On the command line, try a longer window: tremlo why payments-db --window 72h."
+   },
+   "redis-cache": {
+    "layers": [
+     {
+      "nodes": [
+       "redis-cache"
+      ],
+      "edges": []
+     }
+    ],
+    "answers": [],
+    "focus": [
+     "redis-cache"
+    ],
+    "empty": "No changes to redis-cache, or to anything it depends on, between 2026-11-29T16:00:00Z and 2026-11-30T16:00:00Z. On the command line, try a longer window: tremlo why redis-cache --window 72h."
+   },
+   "alb-public": {
+    "layers": [
+     {
+      "nodes": [
+       "alb-public"
+      ],
+      "edges": []
+     }
+    ],
+    "answers": [],
+    "focus": [
+     "alb-public"
+    ],
+    "empty": "No changes to alb-public, or to anything it depends on, between 2026-11-29T16:00:00Z and 2026-11-30T16:00:00Z. On the command line, try a longer window: tremlo why alb-public --window 72h."
+   },
+   "eks-cluster": {
+    "layers": [
+     {
+      "nodes": [
+       "eks-cluster"
+      ],
+      "edges": []
+     }
+    ],
+    "answers": [],
+    "focus": [
+     "eks-cluster"
+    ],
+    "empty": "No changes to eks-cluster, or to anything it depends on, between 2026-11-29T16:00:00Z and 2026-11-30T16:00:00Z. On the command line, try a longer window: tremlo why eks-cluster --window 72h."
+   },
+   "iam-role-checkout": {
+    "layers": [
+     {
+      "nodes": [
+       "iam-role-checkout"
+      ],
+      "edges": []
+     }
+    ],
+    "answers": [],
+    "focus": [
+     "iam-role-checkout"
+    ],
+    "empty": "No changes to iam-role-checkout, or to anything it depends on, between 2026-11-29T16:00:00Z and 2026-11-30T16:00:00Z. On the command line, try a longer window: tremlo why iam-role-checkout --window 72h."
+   },
+   "iam-role-payments": {
+    "layers": [
+     {
+      "nodes": [
+       "iam-role-payments"
+      ],
+      "edges": []
+     }
+    ],
+    "answers": [],
+    "focus": [
+     "iam-role-payments"
+    ],
+    "empty": "No changes to iam-role-payments, or to anything it depends on, between 2026-11-29T16:00:00Z and 2026-11-30T16:00:00Z. On the command line, try a longer window: tremlo why iam-role-payments --window 72h."
+   },
+   "s3-assets": {
+    "layers": [
+     {
+      "nodes": [
+       "s3-assets"
+      ],
+      "edges": []
+     }
+    ],
+    "answers": [],
+    "focus": [
+     "s3-assets"
+    ],
+    "empty": "No changes to s3-assets, or to anything it depends on, between 2026-11-29T16:00:00Z and 2026-11-30T16:00:00Z. On the command line, try a longer window: tremlo why s3-assets --window 72h."
+   },
+   "sg-alb": {
+    "layers": [
+     {
+      "nodes": [
+       "sg-alb"
+      ],
+      "edges": []
+     }
+    ],
+    "answers": [],
+    "focus": [
+     "sg-alb"
+    ],
+    "empty": "No changes to sg-alb, or to anything it depends on, between 2026-11-29T16:00:00Z and 2026-11-30T16:00:00Z. On the command line, try a longer window: tremlo why sg-alb --window 72h."
+   },
+   "sg-app": {
+    "layers": [
+     {
+      "nodes": [
+       "sg-app"
+      ],
+      "edges": []
+     }
+    ],
+    "answers": [],
+    "focus": [
+     "sg-app"
+    ],
+    "empty": "No changes to sg-app, or to anything it depends on, between 2026-11-29T16:00:00Z and 2026-11-30T16:00:00Z. On the command line, try a longer window: tremlo why sg-app --window 72h."
+   },
+   "sg-db": {
+    "layers": [
+     {
+      "nodes": [
+       "sg-db"
+      ],
+      "edges": []
+     }
+    ],
+    "answers": [],
+    "focus": [
+     "sg-db"
+    ],
+    "empty": "No changes to sg-db, or to anything it depends on, between 2026-11-29T16:00:00Z and 2026-11-30T16:00:00Z. On the command line, try a longer window: tremlo why sg-db --window 72h."
+   },
+   "sg-payments": {
+    "layers": [
+     {
+      "nodes": [
+       "chg-0412"
+      ],
+      "edges": []
+     },
+     {
+      "nodes": [
+       "sg-payments"
+      ],
+      "edges": [
+       "chg-0412|MODIFIES|sg-payments"
+      ]
+     }
+    ],
+    "answers": [
+     {
+      "id": "chg-0412",
+      "title": "#1  chg-0412  ·  score 2.87",
+      "detail": "Tighten sg-payments ingress to 10.0.2.0/24  (2026-11-30 14:00:00 UTC, 0 hop(s) from sg-payments)",
+      "path": "chg-0412 ─MODIFIES→ sg-payments",
+      "flag": "culprit",
+      "nodes": [
+       "chg-0412",
+       "sg-payments"
+      ],
+      "edges": [
+       "chg-0412|MODIFIES|sg-payments"
+      ]
+     }
+    ],
+    "focus": [
+     "chg-0412",
+     "sg-payments"
+    ],
+    "empty": null
+   },
+   "subnet-private-a": {
+    "layers": [
+     {
+      "nodes": [
+       "subnet-private-a"
+      ],
+      "edges": []
+     }
+    ],
+    "answers": [],
+    "focus": [
+     "subnet-private-a"
+    ],
+    "empty": "No changes to subnet-private-a, or to anything it depends on, between 2026-11-29T16:00:00Z and 2026-11-30T16:00:00Z. On the command line, try a longer window: tremlo why subnet-private-a --window 72h."
+   },
+   "subnet-private-b": {
+    "layers": [
+     {
+      "nodes": [
+       "subnet-private-b"
+      ],
+      "edges": []
+     }
+    ],
+    "answers": [],
+    "focus": [
+     "subnet-private-b"
+    ],
+    "empty": "No changes to subnet-private-b, or to anything it depends on, between 2026-11-29T16:00:00Z and 2026-11-30T16:00:00Z. On the command line, try a longer window: tremlo why subnet-private-b --window 72h."
+   },
+   "subnet-public-a": {
+    "layers": [
+     {
+      "nodes": [
+       "subnet-public-a"
+      ],
+      "edges": []
+     }
+    ],
+    "answers": [],
+    "focus": [
+     "subnet-public-a"
+    ],
+    "empty": "No changes to subnet-public-a, or to anything it depends on, between 2026-11-29T16:00:00Z and 2026-11-30T16:00:00Z. On the command line, try a longer window: tremlo why subnet-public-a --window 72h."
+   },
+   "vpc-main": {
+    "layers": [
+     {
+      "nodes": [
+       "vpc-main"
+      ],
+      "edges": []
+     }
+    ],
+    "answers": [],
+    "focus": [
+     "vpc-main"
+    ],
+    "empty": "No changes to vpc-main, or to anything it depends on, between 2026-11-29T16:00:00Z and 2026-11-30T16:00:00Z. On the command line, try a longer window: tremlo why vpc-main --window 72h."
+   }
+  },
+  "cypher": {
+   "blast": "MATCH p = (x:Node {id: $id})<-[:DEPENDS_ON|READS_FROM|WRITES_TO*1..6]-(d:Node)\nRETURN d.id AS id, length(p) AS dist, [r IN relationships(p) | [startNode(r).id, type(r), endNode(r).id]] AS path\nORDER BY dist, id\n\nMATCH (pl:Pipeline)-[:DEPLOYS]->(a:Node)\nWHERE a.id IN $ids\nRETURN pl.id AS pipeline, collect(a.id) AS deploys\nORDER BY pipeline\n\nMATCH (s:Node)-[:READS_FROM|WRITES_TO]->(db:DataStore {classification: 'pci'})\nWHERE s.id IN $ids\nRETURN s.id AS node, collect(DISTINCT db.id) AS datastores\nORDER BY node",
+   "why": "MATCH p = (s:Node {id: $id})-[:DEPENDS_ON|READS_FROM|WRITES_TO*0..6]->(n:Node)\nMATCH (c:Change)-[:MODIFIES]->(n)\nWHERE c.ts >= $since AND c.ts <= $at\nRETURN c.id AS change, c.ts AS ts, c.summary AS summary, c.author AS author, c.pr AS pr,\n       n.id AS target, length(p) AS dist, [r IN relationships(p) | [startNode(r).id, type(r), endNode(r).id]] AS path\nORDER BY dist ASC, c.ts DESC\n\nMATCH (c:Change)-[:PRODUCED_BY]->(pl:Pipeline)\nWHERE c.id IN $ids\nRETURN c.id AS change, pl.id AS pipeline"
+  },
+  "why_params": {
+   "since": "2026-11-29T16:00:00Z",
+   "at": "2026-11-30T16:00:00Z"
+  }
+ }
+}

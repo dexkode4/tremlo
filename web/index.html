@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tremlo</title>
+<meta name="description" content="See the tremor before you ship: blast radius, root cause and PCI scope across an infrastructure graph stored in Relate.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke='%23e8590c' stroke-width='3'%3E%3Ccircle cx='16' cy='16' r='4' fill='%23e8590c'/%3E%3Ccircle cx='16' cy='16' r='9' opacity='.7'/%3E%3Ccircle cx='16' cy='16' r='14' opacity='.4'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f4f5f7; --panel: #ffffff; --ink: #1a2230; --muted: #5a6577; --line: #dfe3e9; --soft: #eef0f4;
+    --accent: #d9480f; --accent-ink: #ffffff; --pci: #c92a2a; --canvas: #fbfbfd; --edge: #aab2c0; --focus: #1c7ed6;
+    --c-Service: #1098ad; --c-DataStore: #ae3ec9; --c-Resource: #e0a100; --c-Pipeline: #2f9e44; --c-Change: #e03131; --c-Control: #4263eb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #11151c; --panel: #181e28; --ink: #e8ecf2; --muted: #98a3b5; --line: #2a3342; --soft: #212a37;
+      --accent: #ff8a3d; --accent-ink: #1a1208; --pci: #ff6b6b; --canvas: #0e1218; --edge: #566177; --focus: #74b6ff;
+      --c-Service: #3bc9db; --c-DataStore: #da77f2; --c-Resource: #fcc419; --c-Pipeline: #69db7c; --c-Change: #ff6b6b; --c-Control: #748ffc;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  a { color: var(--focus); text-underline-offset: 2px; }
+  .app { display: grid; grid-template-columns: minmax(0, 1fr) 392px; height: 100%; }
+  #stage { position: relative; background: var(--canvas); min-width: 0; }
+  #cy { position: absolute; inset: 64px 0 0 0; }  /* below the banner, so nodes never sit under its text */
+  .hint { position: absolute; left: 16px; bottom: 14px; color: var(--muted); font-size: 12px; pointer-events: none; }
+  .banner { position: absolute; left: 16px; top: 14px; right: 16px; pointer-events: none; font-weight: 600; font-size: 15px; }
+  .banner small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; margin-top: 2px; }
+  aside { background: var(--panel); border-left: 1px solid var(--line); overflow-y: auto; padding: 18px 18px 28px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand svg { flex: none; }
+  h1 { font-size: 20px; margin: 0; letter-spacing: .2px; }
+  .tag { color: var(--muted); margin: 2px 0 0; font-size: 13px; }
+  h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); margin: 22px 0 8px; font-weight: 600; }
+  .presets { display: grid; gap: 8px; }
+  .preset { text-align: left; background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; }
+  .preset:hover { border-color: var(--accent); }
+  .preset[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .preset b { display: block; font-weight: 600; }
+  .preset span { font-size: 12px; opacity: .8; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--soft); border-radius: 999px; padding: 3px 10px 3px 8px; cursor: pointer; font-size: 12px; }
+  .chip[aria-pressed="false"] { opacity: .5; }
+  .chip i { width: 10px; height: 10px; border-radius: 50%; background: var(--dot); display: inline-block; }
+  .btn { background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 5px 12px; cursor: pointer; font-size: 12px; }
+  .btn:hover { border-color: var(--accent); }
+  .btn[disabled] { opacity: .4; cursor: default; }
+  .note { color: var(--muted); font-size: 12px; margin: 8px 0 0; }
+  .note .ring { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 3px solid var(--pci); vertical-align: -2px; }
+  .answers { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .answers button { width: 100%; text-align: left; background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
+  .answers button:hover, .answers button[aria-pressed="true"] { border-color: var(--accent); }
+  .answers .t { font-weight: 600; font-size: 13px; }
+  .answers .d { color: var(--muted); font-size: 12px; margin-top: 1px; }
+  .flag { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .05em; border-radius: 4px; padding: 1px 5px; margin-left: 6px; vertical-align: 1px; }
+  .flag.pci { background: var(--pci); color: #fff; }
+  .flag.culprit { background: var(--accent); color: var(--accent-ink); }
+  pre { background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin: 6px 0 0; font: 11.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .path { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; overflow-wrap: anywhere; }
+  details summary { cursor: pointer; color: var(--muted); font-size: 12px; margin-top: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+  td { padding: 3px 0; vertical-align: top; border-top: 1px solid var(--line); }
+  td:first-child { color: var(--muted); width: 38%; padding-right: 8px; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; border-radius: 999px; padding: 1px 9px; background: var(--dot); color: #10151d; }
+  .sel h3 { margin: 6px 0 2px; font-size: 16px; }
+  .sel p { margin: 4px 0; color: var(--muted); }
+  .empty { color: var(--muted); }
+  @media (max-width: 860px) {
+    .app { grid-template-columns: 1fr; grid-template-rows: 58vh auto; height: auto; min-height: 100%; }
+    aside { border-left: 0; border-top: 1px solid var(--line); }
+  }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <main id="stage">
+    <div class="banner" id="banner"></div>
+    <div id="cy" role="img" aria-label="Interactive graph of infrastructure dependencies. Use the buttons in the side panel to see blast radius, root cause and PCI scope as text."></div>
+    <div class="hint">Scroll to zoom, drag to pan, click a node for details.</div>
+  </main>
+  <aside aria-label="Tremlo controls">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="var(--accent)" stroke-width="2.6"><circle cx="16" cy="16" r="4" fill="var(--accent)"/><circle cx="16" cy="16" r="9" opacity=".7"/><circle cx="16" cy="16" r="14" opacity=".4"/></g></svg>
+      <div><h1>Tremlo</h1><p class="tag" id="tagline">See the tremor before you ship.</p></div>
+    </div>
+    <p class="note" id="meta"></p>
+
+    <h2>Ask the graph</h2>
+    <div class="presets" id="presets"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="replay" disabled>Replay</button>
+      <button class="btn" id="reset">Reset</button>
+    </div>
+
+    <div id="result" aria-live="polite"></div>
+
+    <h2>Show</h2>
+    <div class="row" id="filters"></div>
+    <p class="note"><span class="ring"></span> a red ring marks a data store classified as PCI.</p>
+
+    <div id="selected"></div>
+  </aside>
+</div>
+<noscript><p style="padding:16px">This page needs JavaScript. The same answers are available from the command line: <code>tremlo blast sg-payments</code>.</p></noscript>
+
+<script src="vendor/cytoscape.min.js"></script>
+<script src="graph.js"></script>
+<script>
+(async function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  /** Tiny DOM builder: text always goes through textContent, never innerHTML. */
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (k === "class") el.className = v;
+      else if (k === "style") el.setAttribute("style", v);
+      else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+      else if (v !== false && v != null) el.setAttribute(k, v === true ? "" : v);
+    }
+    for (const kid of kids.flat()) if (kid != null) el.append(kid.nodeType ? kid : document.createTextNode(kid));
+    return el;
+  }
+
+  // --- load data -------------------------------------------------------------
+  let data = window.TREMLO_GRAPH;
+  if (!data) {
+    try { data = await (await fetch("graph.json")).json(); }
+    catch (e) {
+      $("banner").textContent = "No graph data found. Run `tremlo export`, then reload.";
+      return;
+    }
+  }
+  if (typeof cytoscape === "undefined") { $("banner").textContent = "Could not load web/vendor/cytoscape.min.js."; return; }
+
+  const GROUPS = ["Service", "DataStore", "Resource", "Pipeline", "Change", "Control"].filter((g) => data.nodes.some((n) => n.data.group === g));
+  const DEFAULT_ON = new Set(["Service", "DataStore", "Resource"]);
+  const SHAPES = { Service: "ellipse", DataStore: "barrel", Resource: "round-rectangle", Pipeline: "round-tag", Change: "diamond", Control: "hexagon" };
+  const SIZES = { Service: 40, DataStore: 40, Resource: 30, Pipeline: 28, Change: 28, Control: 28 };
+  const enabled = new Set(GROUPS.filter((g) => DEFAULT_ON.has(g)));
+  let forced = new Set();     // nodes a running preset needs even if their group is hidden
+  let runToken = 0;           // cancels an animation in progress
+  let activePreset = null;
+
+  // --- graph -------------------------------------------------------------------
+  const cy = cytoscape({
+    container: $("cy"),
+    elements: [...data.nodes, ...data.edges],
+    minZoom: 0.2, maxZoom: 3,
+    style: buildStyle(),
+  });
+
+  function buildStyle() {
+    const color = (g) => css("--c-" + g) || "#888";
+    const style = [
+      { selector: "node", style: {
+          "background-color": (n) => color(n.data("group")),
+          shape: (n) => SHAPES[n.data("group")] || "ellipse",
+          width: (n) => SIZES[n.data("group")] || 30, height: (n) => SIZES[n.data("group")] || 30,
+          label: "data(name)", "font-size": 11, color: css("--ink"), "text-valign": "bottom", "text-margin-y": 5,
+          "text-background-color": css("--canvas"), "text-background-opacity": 0.75, "text-background-padding": 2,
+          "border-width": 0, "overlay-opacity": 0,
+      } },
+      { selector: 'node[classification = "pci"]', style: { "border-width": 4, "border-color": css("--pci") } },
+      { selector: "edge", style: {
+          width: 1.4, "line-color": css("--edge"), "target-arrow-color": css("--edge"), "target-arrow-shape": "triangle",
+          "arrow-scale": 0.8, "curve-style": "bezier", opacity: 0.8, "overlay-opacity": 0,
+          "font-size": 10, color: css("--muted"), "text-rotation": "autorotate",
+      } },
+      { selector: 'edge[rel = "DEPLOYS"], edge[rel = "MODIFIES"], edge[rel = "PRODUCED_BY"]', style: { "line-style": "dashed" } },
+      { selector: ".hidden", style: { display: "none" } },
+      { selector: ".faded", style: { opacity: 0.1, "text-opacity": 0.1 } },
+      { selector: "node.lit", style: { "border-width": 4, "border-color": css("--accent"), opacity: 1, "text-opacity": 1, "z-index": 10 } },
+      { selector: "node.culprit", style: { "border-width": 5, "border-color": css("--accent"), width: 40, height: 40, "font-weight": "bold" } },
+      { selector: "edge.lit", style: { width: 3.5, "line-color": css("--accent"), "target-arrow-color": css("--accent"), opacity: 1, label: "data(rel)", "text-opacity": 1, "text-background-color": css("--canvas"), "text-background-opacity": 0.8, "text-background-padding": 2, "z-index": 10 } },
+      { selector: "node:selected", style: { "border-width": 3, "border-color": css("--focus") } },
+    ];
+    return style;
+  }
+
+  // --- visibility and layout -----------------------------------------------------
+  function applyVisibility() {
+    cy.batch(() => cy.nodes().forEach((n) => n.toggleClass("hidden", !(enabled.has(n.data("group")) || forced.has(n.id())))));
+  }
+  // Layered layout: a node sits below everything that depends on it, so arrows point down the page.
+  // Changes and pipelines (when shown) form bands above the infrastructure.
+  const DEPENDENCY = new Set(["DEPENDS_ON", "READS_FROM", "WRITES_TO"]);
+  function layeredPositions(nodes) {
+    const ids = new Set(nodes.map((n) => n.id()));
+    const edges = cy.edges().filter((e) => ids.has(e.source().id()) && ids.has(e.target().id()));
+    const rank = new Map(nodes.map((n) => [n.id(), 0]));
+    const dep = edges.filter((e) => DEPENDENCY.has(e.data("rel")));
+    for (let i = 0; i < nodes.length; i++) {              // longest-path ranking (the graph is acyclic)
+      let changed = false;
+      dep.forEach((e) => {
+        const want = rank.get(e.source().id()) + 1;
+        if (want > rank.get(e.target().id())) { rank.set(e.target().id(), want); changed = true; }
+      });
+      if (!changed) break;
+    }
+    const bands = { Pipeline: -1, Change: -2 };
+    let low = 0;
+    nodes.forEach((n) => { const b = bands[n.data("group")]; if (b != null) { rank.set(n.id(), b); low = Math.min(low, b); } });
+    const rows = new Map();
+    nodes.forEach((n) => { const r = rank.get(n.id()) - low; (rows.get(r) || rows.set(r, []).get(r)).push(n); });
+    const order = [...rows.keys()].sort((a, b) => a - b);
+    order.forEach((r) => rows.get(r).sort((a, b) => a.id().localeCompare(b.id())));
+    const xs = new Map();
+    const place = () => order.forEach((r) => rows.get(r).forEach((n, i) => { if (!xs.has(n.id())) xs.set(n.id(), i); }));
+    place();
+    const bary = (n, prefer) => {                          // average position of connected nodes in the other rows
+      const near = n.connectedEdges().connectedNodes().filter((m) => ids.has(m.id()) && m.id() !== n.id());
+      const pos = near.map((m) => xs.get(m.id())).filter((v) => v != null);
+      return pos.length ? pos.reduce((a, b) => a + b, 0) / pos.length : xs.get(n.id());
+    };
+    for (let pass = 0; pass < 6; pass++) {                 // reduce crossings: sweep down, then up
+      (pass % 2 ? [...order].reverse() : order).forEach((r) => {
+        const row = rows.get(r);
+        const keyed = row.map((n) => [bary(n), n]).sort((a, b) => a[0] - b[0] || a[1].id().localeCompare(b[1].id()));
+        keyed.forEach(([, n], i) => xs.set(n.id(), i));
+        rows.set(r, keyed.map(([, n]) => n));
+      });
+    }
+    const pos = {};
+    const widthOf = (n) => Math.max(96, n.data("name").length * 7 + 34);
+    order.forEach((r) => {
+      const row = rows.get(r);
+      const total = row.reduce((s, n) => s + widthOf(n), 0);
+      let x = -total / 2;
+      row.forEach((n) => { pos[n.id()] = { x: x + widthOf(n) / 2, y: r * 120 }; x += widthOf(n); });
+    });
+    return pos;
+  }
+  // The nodes currently shown, taken from our own "hidden" class (cytoscape's :visible can lag a class change).
+  function shownElements() {
+    const nodes = cy.nodes().filter((n) => !n.hasClass("hidden"));
+    return nodes.union(nodes.edgesWith(nodes));
+  }
+  function relayout() {
+    const eles = shownElements();
+    const pos = layeredPositions(eles.nodes().toArray());
+    cy.layout({ name: "preset", positions: (n) => pos[n.id()], eles, animate: false, fit: false }).run();
+    cy.fit(eles, 40);
+  }
+
+  // --- animation -----------------------------------------------------------------
+  function clearHighlight() {
+    cy.elements().removeClass("faded lit culprit").stop(true);
+    cy.nodes().removeStyle("overlay-opacity overlay-padding overlay-color");
+    cy.edges().removeStyle("width");
+  }
+  function pulse(eles) {
+    if (reduceMotion()) return;
+    eles.nodes().forEach((n) => {
+      n.style({ "overlay-color": css("--accent") });
+      n.animate({ style: { "overlay-opacity": 0.4, "overlay-padding": 18 } }, { duration: 220 })
+       .animate({ style: { "overlay-opacity": 0, "overlay-padding": 4 } }, { duration: 520 });
+    });
+    eles.edges().forEach((e) => e.animate({ style: { width: 6 } }, { duration: 200 }).animate({ style: { width: 3.5 } }, { duration: 400 }));
+  }
+  function show(ids, edgeIds) {
+    const eles = cy.collection();
+    ids.forEach((id) => eles.merge(cy.getElementById(id)));
+    edgeIds.forEach((id) => eles.merge(cy.getElementById(id)));
+    eles.removeClass("faded").addClass("lit");
+    return eles;
+  }
+
+  async function play(preset, token) {
+    const delay = reduceMotion() ? 0 : 720;
+    cy.elements().addClass("faded");
+    for (const layer of preset.layers) {
+      if (token !== runToken) return false;
+      pulse(show(layer.nodes, layer.edges));
+      if (delay) await wait(delay);
+    }
+    if (token !== runToken) return false;
+    const culprit = preset.kind === "root_cause" && preset.answers[0];
+    if (culprit) cy.getElementById(culprit.id).addClass("culprit");
+    return true;
+  }
+
+  async function runPreset(preset) {
+    const token = ++runToken;
+    activePreset = preset;
+    forced = new Set(preset.layers.flatMap((l) => l.nodes));
+    clearHighlight(); applyVisibility(); relayout(false);
+    $("banner").replaceChildren(preset.question, h("small", {}, "Computed in Relate by the same query as the command line. Ask again with Replay."));
+    renderPresetButtons(); renderResult(preset); $("replay").disabled = false;
+    await play(preset, token);
+  }
+
+  function reset() {
+    runToken++; activePreset = null; forced = new Set();
+    clearHighlight(); applyVisibility(); relayout(false); cy.nodes().unselect();
+    $("banner").replaceChildren("Infrastructure graph", h("small", {}, "Pick a question on the right, or click any node."));
+    renderPresetButtons(); $("result").replaceChildren(); $("selected").replaceChildren(); $("replay").disabled = true;
+  }
+
+  // --- panels --------------------------------------------------------------------
+  function renderPresetButtons() {
+    $("presets").replaceChildren(...data.presets.map((p) =>
+      h("button", { class: "preset", "aria-pressed": String(activePreset === p), onclick: () => runPreset(p) },
+        h("b", {}, p.title), h("span", {}, p.question))));
+  }
+
+  function focusTrail(answer, button) {
+    runToken++;  // stop any animation still running
+    clearHighlight();
+    cy.elements().addClass("faded");
+    show(answer.nodes, answer.edges);
+    cy.animate({ fit: { eles: cy.collection(answer.nodes.map((id) => cy.getElementById(id))), padding: 90 }, duration: reduceMotion() ? 0 : 350 });
+    document.querySelectorAll(".answers button").forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+  }
+
+  function renderResult(p) {
+    const list = h("ul", { class: "answers" }, p.answers.map((a) => {
+      const btn = h("button", { "aria-pressed": "false" },
+        h("div", { class: "t" }, a.title, a.flag ? h("span", { class: "flag " + a.flag }, a.flag.toUpperCase()) : null),
+        h("div", { class: "d" }, a.detail),
+        h("div", { class: "path" }, a.path || "(starting point)"));
+      btn.addEventListener("click", () => focusTrail(a, btn));
+      return h("li", {}, btn);
+    }));
+    const params = Object.keys(p.params || {}).length ? "\n\n-- parameters: " + JSON.stringify(p.params) : "";
+    $("result").replaceChildren(
+      h("h2", {}, p.title),
+      p.answers.length ? list : h("p", { class: "empty" }, p.empty || "Nothing found."),
+      p.answers.length ? h("p", { class: "note" }, "Click an answer to show just its path.") : null,
+      h("details", { open: true }, h("summary", {}, "Cypher used"), h("pre", {}, p.cypher + params)));
+  }
+
+  function renderFilters() {
+    $("filters").replaceChildren(...GROUPS.map((g) => {
+      const count = data.nodes.filter((n) => n.data.group === g).length;
+      return h("button", { class: "chip", style: "--dot:" + css("--c-" + g), "aria-pressed": String(enabled.has(g)),
+        onclick: (ev) => {
+          enabled.has(g) ? enabled.delete(g) : enabled.add(g);
+          ev.currentTarget.setAttribute("aria-pressed", String(enabled.has(g)));
+          applyVisibility(); relayout(false);
+        } }, h("i", {}), `${g} ${count}`);
+    }));
+  }
+
+  // Per-node questions. The answers were computed in Relate by `tremlo export` for every infrastructure node.
+  function explorePreset(kind, id) {
+    const ex = data.explore;
+    const lite = ex && ex[kind] && ex[kind][id];
+    if (!lite) return null;
+    const blast = kind === "blast";
+    return {
+      id: kind + ":" + id, kind: blast ? "blast_radius" : "root_cause", subject: id,
+      title: (blast ? "Blast radius: " : "Root cause: ") + id,
+      question: blast ? `What breaks if I change ${id}?` : `Why is ${id} failing?`,
+      layers: lite.layers, answers: lite.answers, focus: lite.focus, empty: lite.empty,
+      cypher: ex.cypher[kind], params: blast ? { id } : { id, ...(ex.why_params || {}) },
+    };
+  }
+
+  function select(node) {
+    const d = node.data();
+    const ask = [["blast", "What breaks if this changes?"], ["why", "Why is this failing?"]]
+      .map(([kind, label]) => [explorePreset(kind, d.id), label]).filter(([p]) => p)
+      .map(([p, label]) => h("button", { class: "btn", onclick: () => runPreset(p) }, label));
+    const props = Object.entries(d.props || {});
+    const out = node.outgoers("edge"), inc = node.incomers("edge");
+    const rows = [["kind", d.kind], ["source", d.source], ...(d.classification ? [["classification", d.classification]] : []), ...props]
+      .filter(([, v]) => v != null && v !== "");
+    const link = (e, dir) => {
+      const other = dir === "out" ? e.target() : e.source();
+      return h("li", {}, dir === "out" ? `${e.data("rel")} → ` : `${e.data("rel")} ← `,
+        h("a", { href: "#", onclick: (ev) => { ev.preventDefault(); other.removeClass("hidden"); other.select(); cy.animate({ center: { eles: other }, duration: 250 }); select(other); } }, other.id()));
+    };
+    $("selected").replaceChildren(
+      h("h2", {}, "Selected"),
+      h("div", { class: "sel" },
+        h("span", { class: "badge", style: "--dot:" + css("--c-" + d.group) }, d.group),
+        h("h3", {}, d.name),
+        d.description ? h("p", {}, d.description) : null,
+        ask.length ? h("div", { class: "row", style: "margin:10px 0 4px" }, ask) : null,
+        h("table", {}, rows.map(([k, v]) => h("tr", {}, h("td", {}, k), h("td", {}, String(v))))),
+        out.length ? h("details", { open: out.length <= 8 }, h("summary", {}, `Depends on / uses (${out.length})`), h("ul", { class: "path" }, out.map((e) => link(e, "out")))) : null,
+        inc.length ? h("details", { open: inc.length <= 8 }, h("summary", {}, `Used by (${inc.length})`), h("ul", { class: "path" }, inc.map((e) => link(e, "in")))) : null));
+  }
+
+  // --- wire up ------------------------------------------------------------------------
+  cy.on("tap", "node", (ev) => select(ev.target));
+  cy.on("tap", (ev) => { if (ev.target === cy) { cy.nodes().unselect(); $("selected").replaceChildren(); } });
+  $("reset").addEventListener("click", reset);
+  $("replay").addEventListener("click", () => activePreset && runPreset(activePreset));
+  let resizeTimer;
+  window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { cy.resize(); cy.fit(shownElements(), 40); }, 120); });
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => cy.style(buildStyle()).update() && renderFilters());
+
+  const m = data.meta || {};
+  $("tagline").textContent = m.tagline || "";
+  const nc = m.node_counts || {}, ec = m.edge_counts || {};
+  $("meta").textContent = `${Object.values(nc).reduce((a, b) => a + b, 0)} nodes and ${Object.values(ec).reduce((a, b) => a + b, 0)} edges read from a Relate store` + (m.incident_at ? `. Incident time: ${m.incident_at}.` : ".");
+  renderFilters();
+  reset();
+
+  // Deep links: index.html#why:checkout, #blast:sg-payments, #pci, or #blast:<any node id>.
+  function fromHash() {
+    const key = decodeURIComponent(location.hash.slice(1));
+    if (!key) return;
+    const [kind, id] = key.split(":");
+    const preset = data.presets.find((p) => p.id === key) || (id ? explorePreset(kind, id) : null);
+    if (preset) runPreset(preset);
+  }
+  window.addEventListener("hashchange", fromHash);
+  fromHash();
+  window.tremlo = { cy, runPreset, reset, data };  // handy in the browser console
+})();
+</script>
+</body>
+</html>

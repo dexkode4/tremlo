@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,18 +8,19 @@ version = "0.1.0"
 description = "See the tremor before you ship: blast radius, root cause and PCI scope over an infrastructure graph in Relate."
 readme = "README.md"
 requires-python = ">=3.10"
+license = "MIT"
 dependencies = [
-    "relate-db>=1.5",
-    "typer>=0.12",
-    "rich>=13",
-    "pyyaml>=6",
+    "relate-db>=1.5,<2",
+    "typer>=0.12,<1",
+    "rich>=13,<16",
+    "pyyaml>=6,<7",
 ]
 
 [project.optional-dependencies]
-anthropic = ["anthropic>=1.0"]
-openai = ["openai>=1.0"]
-agent = ["anthropic>=1.0", "openai>=1.0"]
-dev = ["pytest>=8"]
+anthropic = ["anthropic>=1.0,<3"]
+openai = ["openai>=1.0,<4"]
+agent = ["anthropic>=1.0,<3", "openai>=1.0,<4"]
+dev = ["pytest>=8,<10"]
 
 [project.scripts]
 tremlo = "tremlo.__main__:app"

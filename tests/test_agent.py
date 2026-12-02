@@ -444,6 +444,8 @@ def test_fallbacks_setting(monkeypatch, value, expected):
 
 
 def test_make_backend_builds_each_provider(monkeypatch):
+    pytest.importorskip("anthropic")  # optional extras: `pip install -e ".[agent]"`
+    pytest.importorskip("openai")
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key-not-real")
     monkeypatch.setenv("OPENAI_API_KEY", "test-key-not-real")
     monkeypatch.delenv("LLM_MODEL", raising=False)
@@ -451,3 +453,18 @@ def test_make_backend_builds_each_provider(monkeypatch):
     assert (a.provider, a.model) == ("anthropic", "claude-opus-5-5")
     assert (o.provider, o.model) == ("openai", agent.DEFAULT_MODELS["openai"])
     assert agent.make_backend("openai", model="custom").model == "custom"
+
+
+def test_make_backend_without_the_sdk_explains_how_to_install(monkeypatch):
+    import builtins
+
+    real_import = builtins.__import__
+
+    def no_sdk(name, *args, **kwargs):
+        if name in ("anthropic", "openai"):
+            raise ImportError(name)
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", no_sdk)
+    with pytest.raises(RuntimeError, match=r"pip install 'tremlo\[openai\]'"):
+        agent.make_backend("openai", model="m")

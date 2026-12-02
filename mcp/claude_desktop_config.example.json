@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "tremlo": {
+      "command": "/ABSOLUTE/PATH/TO/relate",
+      "args": [
+        "serve",
+        "--mcp",
+        "stdio",
+        "--database",
+        "/ABSOLUTE/PATH/TO/tremlo/data/tremlo.rl",
+        "--read-only"
+      ]
+    }
+  }
+}

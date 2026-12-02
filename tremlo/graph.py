@@ -33,11 +33,6 @@ def run(conn: relate.Connection, cypher: str, params: dict[str, Any] | None = No
     return [row.data() for row in conn.execute(cypher, params or {}).fetchall()]
 
 
-def run_read(conn: relate.Connection, cypher: str, params: dict[str, Any] | None = None) -> list[dict]:
-    """Alias of `run` for read-only call sites."""
-    return run(conn, cypher, params)
-
-
 def open_db(path: str | Path, reset: bool = False, read_only: bool = False) -> relate.Connection:
     """Open (or create) the single-file store. `reset` deletes any existing file first."""
     path = Path(path)

@@ -360,3 +360,30 @@ Plus a 20-second GIF/screenshot of the web view near the top.
 - [ ] Demo video 1–2 min, publicly viewable
 - [ ] Devpost: description (use case + what connects to what), repo link, setup, video, capabilities/tools/AI used
 - [ ] Fresh-clone test passed
+
+## 18. What changed during the build
+
+The sections above are the plan as written before the build. Where the result differs, the code and
+[README.md](README.md) are the source of truth. The differences, and why:
+
+**Relate and the graph** (findings in [docs/relate-notes.md](docs/relate-notes.md))
+- Every node also carries a shared `:Node` label, so one uniqueness constraint and one full-text index cover all node types (§7.3).
+- The planted incident's time is stored in the graph as a `(:Meta {id: 'incident'})` node, outside `:Node`, so `tremlo why` gives the same answer from the committed store alone.
+- Data stores use the ids `payments-db`, `orders-db`, `catalog-db` and `redis-cache` rather than `rds-payments` and similar (§8). The graph has 35 nodes and 80 edges, not about 40 nodes.
+- Kubernetes ingestion also reads `tremlo.io/iam-role` and `tremlo.io/access` (read, write or both) besides `tremlo.io/security-group` (§9). The rules are in [sample-infra/CONVENTIONS.md](sample-infra/CONVENTIONS.md).
+- `terraform-apply` `DEPLOYS` every Terraform-managed node.
+- Vector search was not built (§7.3, stretch). It would need an embedding model to install. Full-text search covers free text.
+- The WebAssembly build was not used (§5, §11.4). It cannot open `.rl` files.
+
+**Queries**
+- Root-cause ranking is `type weight × (0.6 × proximity + 0.4 × recency)`, with security and network changes weighted 3.0 (§10.2). The sample includes a closer decoy (`chg-0410`, 1 hop) that this ranking must beat.
+- PCI scope follows §10.3 exactly, so `sg-payments` (which protects `payments`) is not in scope. `IN_SCOPE_OF` edges and `Control` nodes were not built (§7.2, optional).
+- Free-text search drops noise words and HTTP status codes, ranks by how many of the query's words a node matches, and falls back to typo-tolerant matching.
+
+**Interfaces**
+- `tremlo ask` supports two providers, chosen with `LLM_PROVIDER`: Anthropic (default, `claude-opus-5-5`) and OpenAI (`gpt-6.2-sol`) (§11.2). It has no `--json` option.
+- The browser view bundles Cytoscape.js in `web/vendor/` instead of loading it from a CDN, so it works offline. `tremlo export` writes `graph.js` alongside `graph.json`, so `index.html` also works when opened as a file (§11.4).
+- The browser view uses a layered layout, offers blast radius and root cause for every infrastructure node (precomputed by `tremlo export`), and accepts links such as `index.html#why:checkout`.
+- New commands: `tremlo find` (§10.4, now a command) and `tremlo mcp-config`, which prints the MCP config with real paths (§11.3).
+- The MCP server needs the separate `relate` command-line tool; `pip install relate-db` does not include it.
+- `make demo` uses the committed store and only rebuilds it if it is missing.

@@ -164,6 +164,52 @@ def pci(db: Path = DB_OPTION, as_json: bool = JSON_OPTION) -> None:
 
 
 @app.command()
+def export(
+    out: Path = typer.Option(config.WEB_DIR, "--out", help="Folder to write graph.json and graph.js into."),
+    path_from: list[str] = typer.Option(
+        None, "--path-from", help='Also add a blast-radius animation from this node (id or text). Repeatable.'
+    ),
+    db: Path = DB_OPTION,
+) -> None:
+    """Export the graph and demo answers for the browser view (web/index.html)."""
+    from tremlo import export as exporter
+
+    with _open_store(db) as conn:
+        data, files, warnings = exporter.write_graph(conn, out, extra_blast=path_from)
+    for warning in warnings:
+        console.print(f"[yellow]warning:[/yellow] {warning}")
+    console.print(
+        f"Exported {len(data['nodes'])} nodes, {len(data['edges'])} edges and {len(data['presets'])} animations:"
+    )
+    for file in files:
+        console.print(f"  {file}")
+    console.print("View it: [bold]make web[/bold]  (or open web/index.html directly)")
+
+
+@app.command("mcp-config")
+def mcp_config(db: Path = DB_OPTION) -> None:
+    """Print a ready-to-paste MCP server config (read-only) for Claude Desktop, Claude Code or any MCP agent."""
+    import shutil
+
+    relate_bin = shutil.which("relate") or str(Path.home() / ".local" / "bin" / "relate")
+    if not Path(relate_bin).exists():
+        console.print("[red]error:[/red] the `relate` command-line tool is not installed.")
+        console.print("It serves the MCP interface. Install it from https://relatedb.ai/docs/get-started/install/")
+        raise typer.Exit(1)
+    if not db.exists():
+        console.print(f"[yellow]warning:[/yellow] no store at {db} yet. Run: tremlo ingest sample-infra/ --reset", style=None)
+    config_json = {
+        "mcpServers": {
+            "tremlo": {
+                "command": relate_bin,
+                "args": ["serve", "--mcp", "stdio", "--database", str(db.resolve()), "--read-only"],
+            }
+        }
+    }
+    typer.echo(json.dumps(config_json, indent=2))
+
+
+@app.command()
 def ask(
     question: str = typer.Argument(..., help='A question in plain English, e.g. "checkout is throwing 502s, what changed?".'),
     db: Path = DB_OPTION,

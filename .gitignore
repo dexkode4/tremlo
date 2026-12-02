@@ -8,3 +8,4 @@ dist/
 .env
 spike/
 .DS_Store
+.claude/

@@ -41,3 +41,13 @@ def ro(store_path):
     conn = graph.open_db(store_path, read_only=True)
     yield conn
     conn.close()
+
+
+@pytest.fixture(scope="session")
+def fresh_store(tmp_path_factory):
+    """A separate ingested store with no connection left open, for tests that spawn other processes."""
+    path = tmp_path_factory.mktemp("fresh") / "fresh.rl"
+    writer = graph.open_db(path, reset=True)
+    run_all(config.SAMPLE_DIR, writer)
+    writer.close()
+    return path
