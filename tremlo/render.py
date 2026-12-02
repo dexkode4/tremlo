@@ -91,7 +91,7 @@ def print_blast(console: Console, result) -> None:
     target = result.extra["target"]
     console.print(
         Text.assemble(
-            ("Blast radius of ", "bold"),
+            ("Tremor check: ", "bold"),
             (target["id"], f"bold {LABEL_STYLES.get(target['label'], '')}"),
             (f"  ({target['label']}: {target['kind']})", "dim"),
         )
@@ -99,7 +99,7 @@ def print_blast(console: Console, result) -> None:
     if not result.answer_nodes:
         console.print("Nothing depends on it, so changing it affects no other node.")
     else:
-        table = Table(title=f"{len(result.answer_nodes)} affected", title_justify="left")
+        table = Table(title=f"{len(result.answer_nodes)} could be affected (they depend on it)", title_justify="left")
         for col in ("Node", "Type", "Kind", "Hops", "PCI"):
             table.add_column(col, justify="right" if col == "Hops" else "left")
         for a in result.answer_nodes:
@@ -114,7 +114,7 @@ def print_blast(console: Console, result) -> None:
         parts += [f"{s} is itself a PCI data store" for s in pci["datastores"]]
         console.print(Panel("\n".join(parts), title="PCI warning", title_align="left", style="red", expand=False))
     if result.extra["pipelines"]:
-        console.print("[bold]Pipelines that deploy it or the affected nodes[/bold]")
+        console.print("[bold]Pipelines that deploy it or the nodes that could be affected[/bold]")
         for p in result.extra["pipelines"]:
             console.print(f"  [green]{p['pipeline']}[/green] → {', '.join(p['deploys'])}")
     if result.paths:

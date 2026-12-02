@@ -106,7 +106,7 @@ def test_why_accepts_free_text(db):
 def test_blast_accepts_free_text(db):
     result = runner.invoke(app, ["blast", "the payments firewall", *db])
     assert result.exit_code == 0
-    assert "Blast radius of sg-payments" in result.output
+    assert "Tremor check: sg-payments" in result.output
 
 
 def test_json_reports_how_text_was_resolved(db):

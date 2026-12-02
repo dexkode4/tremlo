@@ -1235,8 +1235,8 @@ window.TREMLO_GRAPH = {
  "presets": [
   {
    "id": "blast:sg-payments",
-   "title": "Blast radius: sg-payments",
-   "question": "What breaks if I change sg-payments?",
+   "title": "Tremor check: sg-payments",
+   "question": "What could be affected if sg-payments changes?",
    "kind": "blast_radius",
    "subject": "sg-payments",
    "layers": [

@@ -378,12 +378,13 @@ The sections above are the plan as written before the build. Where the result di
 **Queries**
 - Root-cause ranking is `type weight × (0.6 × proximity + 0.4 × recency)`, with security and network changes weighted 3.0 (§10.2). The sample includes a closer decoy (`chg-0410`, 1 hop) that this ranking must beat.
 - PCI scope follows §10.3 exactly, so `sg-payments` (which protects `payments`) is not in scope. `IN_SCOPE_OF` edges and `Control` nodes were not built (§7.2, optional).
+- Blast radius is shown to users as **Check tremor / "What could be affected if X changes?"**, not "What breaks" (§10.1): it lists everything that depends on X from the graph's shape alone, so it is the potential impact, not a prediction of what will break. Change-aware impact (e.g. checking whether a firewall rule change still allows each dependent's traffic) is a possible next step.
 - Free-text search drops noise words and HTTP status codes, ranks by how many of the query's words a node matches, and falls back to typo-tolerant matching.
 
 **Interfaces**
 - `tremlo ask` supports two providers, chosen with `LLM_PROVIDER`: Anthropic (default, `claude-opus-5-5`) and OpenAI (`gpt-6.2-sol`) (§11.2). It has no `--json` option.
-- The browser view bundles Cytoscape.js in `web/vendor/` instead of loading it from a CDN, so it works offline. `tremlo export` writes `graph.js` alongside `graph.json`, so `index.html` also works when opened as a file (§11.4).
-- The browser view uses a layered layout, offers blast radius and root cause for every infrastructure node (precomputed by `tremlo export`), and accepts links such as `index.html#why:checkout`.
+- The browser view is built with React Flow (dagre layout, Lucide icons, IBM Plex fonts) instead of Cytoscape.js from a CDN (§11.4), styled after IBM Carbon (panel) and n8n (canvas). Its source is in `web-src/`, and the build inlines everything into one `web/index.html` so it works offline and when opened as a file. `tremlo export` writes `graph.js` alongside `graph.json` for the same reason. CI rebuilds the page and fails if the committed copy is stale.
+- The browser view uses a top-to-bottom layered layout, offers blast radius and root cause for every infrastructure node (precomputed by `tremlo export`), and accepts links such as `index.html#why:checkout` and `#node:payments`.
 - New commands: `tremlo find` (§10.4, now a command) and `tremlo mcp-config`, which prints the MCP config with real paths (§11.3).
 - The MCP server needs the separate `relate` command-line tool; `pip install relate-db` does not include it.
 - `make demo` uses the committed store and only rebuilds it if it is missing.

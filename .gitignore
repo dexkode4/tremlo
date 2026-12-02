@@ -9,3 +9,4 @@ dist/
 spike/
 .DS_Store
 .claude/
+web-src/node_modules/

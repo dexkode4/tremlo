@@ -2,7 +2,7 @@
 
 See the tremor before you ship. Tremlo loads your Terraform, Kubernetes and CI/CD files into a single
 [Relate](https://relatedb.ai) graph file and answers three questions with the exact dependency path as
-evidence: **what breaks if I change this, which change caused this outage, and what is in PCI scope.**
+evidence: **what could be affected if I change this, which change caused this outage, and what is in PCI scope.**
 
 ![Tremlo's browser view answering "Why is checkout failing?": the change chg-0412 to the sg-payments firewall is highlighted, with the path checkout → payments → sg-payments ← chg-0412 and the Cypher query that found it](docs/img/web-view.png)
 
@@ -123,7 +123,7 @@ To use plain `tremlo` instead of `.venv/bin/tremlo`, activate the virtual enviro
 | Command | What it does |
 |---|---|
 | `tremlo why "checkout 502s"` | Root cause: recent changes to the failing node or anything it depends on, ranked, with paths. Options: `--window 72h`, `--at <ISO time>`. |
-| `tremlo blast sg-payments` | Blast radius: everything that depends on a node, the pipelines that deploy those nodes, and any PCI data involved. |
+| `tremlo blast sg-payments` | Tremor check (blast radius): everything that depends on a node, so could be affected if it changes, plus the pipelines that deploy those nodes and any PCI data involved. It shows what to check, not what will definitely break: Tremlo doesn't yet look at what the change itself does. |
 | `tremlo pci` | PCI scope: every in-scope node, with the reason and the path that pulled it in. |
 | `tremlo find "payments firewall"` | Search nodes by plain text. |
 | `tremlo stats` | Node and edge counts in the store. |
@@ -142,17 +142,27 @@ their own temporary stores and never modify `data/tremlo.rl`.
 make web          # serves http://localhost:8000 (Ctrl+C to stop)
 ```
 
-Or open `web/index.html` directly in a browser: it needs no server and no internet, because Cytoscape.js is
-bundled in `web/vendor/`.
+Or open `web/index.html` directly in a browser. It is one self-contained file (code, styles and fonts
+inlined), so it needs no server and no internet.
 
-- **Questions:** pick a question on the right and watch the "tremor" spread hop by hop. The path and the Cypher that produced it appear underneath.
-- **Any node:** click a service, data store or resource to see its properties and connections. Two buttons, **What breaks if this changes?** and **Why is this failing?**, play the same animation for that node.
-- **Filters:** the chips show or hide pipelines and changes. A red ring marks the PCI data store.
-- **Links:** you can link straight to a question, for example `web/index.html#why:checkout` or `#blast:payments-db`.
+The graph reads top to bottom: arrows point to what each thing needs, so services are at the top and the infrastructure they rely on is below them. Every node is a tile with an
+icon for its kind (server, database, firewall, network, key, bucket, change, pipeline); dashed lines are
+changes and deploys.
+
+- **Ask tab:** pick one of the three questions and watch the "tremor" spread hop by hop. The **Answer** tab lists each result with its path and shows the Cypher that produced it. Click an answer to see just its path.
+- **Nodes tab:** search by name and show or hide groups (pipelines and changes are hidden at first).
+- **Arrange:** drag any tile to move it; your arrangement stays while you ask questions. The grid button in the zoom controls (bottom left), or **Reset**, puts every tile back.
+- **Details tab:** click any node, on the graph or in the list, for its properties and connections. Services, data stores and resources also get two buttons, **Check tremor** (what could be affected if it changes) and **Why is this failing?**, which play the same animation for that node.
+- **Links:** link straight to a question or a node, for example `web/index.html#why:checkout`, `#blast:payments-db`, `#pci` or `#node:payments`.
 
 The page doesn't query the database. `tremlo export` runs the same Relate queries as the commands above and
 saves the answers, so the page and the terminal always agree. After you change the store, run
 `tremlo export` again.
+
+The page's source is in `web-src/` (React, [React Flow](https://reactflow.dev) and dagre for the layout,
+Lucide icons, IBM Plex fonts). You only need it to change the page itself: `make web-build` rebuilds
+`web/index.html` (requires Node.js 20.19+ or 22.12+). Running Tremlo never needs Node.js. CI fails if the
+committed page doesn't match a fresh build of its source.
 
 ### Optional: plain-English questions with `tremlo ask`
 
@@ -225,4 +235,6 @@ config describes and check both a read and a refused write. They do not drive a 
 
 ## License
 
-[MIT](LICENSE). Cytoscape.js in `web/vendor/` is © The Cytoscape Consortium, under the MIT license.
+[MIT](LICENSE). The browser view bundles third-party code and fonts under their own licenses: React and
+React Flow (MIT), dagre (MIT), Lucide icons (ISC) and IBM Plex fonts (SIL Open Font License 1.1). The exact
+versions are pinned in [web-src/package.json](web-src/package.json).

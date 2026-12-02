@@ -340,6 +340,7 @@ Goal: verify the real Relate API before writing any project code. Everything lea
 - [ ] **M6.15** Test in Claude Desktop (or Claude Code) — run one Cypher query through MCP. *(partly done: the generated config was started exactly as a client would and answered a Cypher query, but not tested inside Claude Desktop or Claude Code)*
 - [x] **M6.16** Draft README section "Use Tremlo's graph from any MCP agent" with 2 example prompts.
 - [x] **M6.18** Per-node questions in the web view: `tremlo export` precomputes blast radius and root cause for all 23 infrastructure nodes; selecting a node offers both animations. *(added after M6)*
+- [x] **M6.19** Rebuilt the web view with React Flow + dagre + Lucide icons + IBM Plex (Carbon-style panel, n8n-style canvas) as one inlined `web/index.html` built from `web-src/`; CI checks the committed build matches its source. *(added after M7)*
 
 ### 6D. Stretch ☆
 - [ ] **M6.17** ☆ Try `@relate/relate-wasm` opening `tremlo.rl` in-browser (only if M0.12 is positive).

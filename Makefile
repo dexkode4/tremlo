@@ -5,7 +5,7 @@ PY := $(VENV)/bin/python
 TREMLO := $(VENV)/bin/tremlo
 DB := data/tremlo.rl
 
-.PHONY: install check-python ingest demo test export web clean
+.PHONY: install check-python ingest demo test export web web-build clean
 
 install: check-python
 	$(PYTHON) -m venv $(VENV)
@@ -37,6 +37,10 @@ export:
 web: export
 	@echo "Open http://localhost:8000  (Ctrl+C to stop)"
 	cd web && ../$(PY) -m http.server 8000
+
+# Only needed after editing web-src/ (needs Node.js 20.19+ or 22.12+). Rewrites web/index.html.
+web-build:
+	cd web-src && npm ci && npm run build
 
 clean:
 	rm -rf .pytest_cache build dist *.egg-info

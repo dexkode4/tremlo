@@ -172,7 +172,11 @@ BLAST_PCI_CYPHER = (
 
 
 def blast_radius(conn: relate.Connection, node_id: str) -> QueryResult:
-    """What breaks if `node_id` changes: everything that depends on it, up to 6 hops away."""
+    """What could be affected if `node_id` changes: everything that depends on it, up to 6 hops away.
+
+    This is the potential impact (the "tremor"), from the graph's shape alone: it does not know what the
+    change is, so it cannot say which of these will actually break.
+    """
     index = node_index(conn)
     target = _require(index, node_id)
 

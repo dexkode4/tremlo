@@ -69,7 +69,11 @@ def _preset(pid: str, title: str, question: str, result: QueryResult, layers, an
 
 def preset_blast(conn: relate.Connection, node_id: str) -> dict:
     """Tremor spreading outward from the changed node: one layer per hop distance."""
-    result = queries.blast_radius(conn, node_id)
+    return blast_preset_from(queries.blast_radius(conn, node_id))
+
+
+def blast_preset_from(result: QueryResult) -> dict:
+    node_id = result.subject
     by_hop: dict[int, dict] = {}
     answers = []
     for node, path in zip(result.answer_nodes, result.paths):
@@ -84,14 +88,18 @@ def preset_blast(conn: relate.Connection, node_id: str) -> dict:
     layers = [{"nodes": [node_id], "edges": []}] + [by_hop[h] for h in sorted(by_hop)]
     empty = f"Nothing depends on {node_id}, so changing it affects no other node." if not answers else None
     return _preset(
-        f"blast:{node_id}", f"Blast radius: {node_id}", f"What breaks if I change {node_id}?",
+        f"blast:{node_id}", f"Tremor check: {node_id}", f"What could be affected if {node_id} changes?",
         result, layers, answers, [node_id], empty,
     )
 
 
 def preset_why(conn: relate.Connection, node_id: str) -> dict:
     """Tremor spreading from the top suspect (the change) out to the failing service."""
-    result = queries.root_cause(conn, node_id)
+    return why_preset_from(queries.root_cause(conn, node_id))
+
+
+def why_preset_from(result: QueryResult) -> dict:
+    node_id = result.subject
     answers = [
         {"id": a["id"], "title": f"#{a['rank']}  {a['id']}  ·  score {a['score']:.2f}",
          "detail": f"{a['summary']}  ({a['ts'].replace('T', ' ').rstrip('Z')} UTC, {a['hops']} hop(s) from {node_id})",
@@ -124,7 +132,10 @@ def preset_why(conn: relate.Connection, node_id: str) -> dict:
 
 def preset_pci(conn: relate.Connection) -> dict:
     """Tremor spreading from the PCI data store through everything its scope pulls in."""
-    result = queries.pci_scope(conn)
+    return pci_preset_from(queries.pci_scope(conn))
+
+
+def pci_preset_from(result: QueryResult) -> dict:
     by_hop: dict[int, dict] = {}
     answers = []
     for node, path in zip(result.answer_nodes, result.paths):
@@ -141,6 +152,39 @@ def preset_pci(conn: relate.Connection) -> dict:
         )
     return _preset("pci", "PCI scope", "What is in PCI scope, and why?", result,
                    [by_hop[h] for h in sorted(by_hop)], answers, result.extra["stores"])
+
+
+def neighbors_preset_from(result: QueryResult) -> dict:
+    """The node, then everything around it, with the edges between them."""
+    subject = result.subject
+    edges = [f"{e['src']}|{e['rel']}|{e['dst']}" for e in result.extra["edges"]]
+    by_hop: dict[int, list[str]] = {}
+    for node in result.answer_nodes:
+        by_hop.setdefault(node["hops"], []).append(node["id"])
+    layers = [{"nodes": [subject], "edges": []}] + [
+        {"nodes": by_hop[h], "edges": edges if h == max(by_hop) else []} for h in sorted(by_hop)
+    ]
+    answers = [
+        {"id": n["id"], "title": f"{n['id']}  ·  {n['hops']} hop(s)", "detail": f"{n['label']}, {n['kind']}",
+         "path": "", "flag": None, "nodes": [subject, n["id"]], "edges": []}
+        for n in result.answer_nodes
+    ]
+    return _preset(f"neighbors:{subject}", f"Around {subject}", f"What is connected to {subject}?",
+                   result, layers, answers, [subject])
+
+
+PRESET_BUILDERS = {
+    "blast_radius": blast_preset_from,
+    "root_cause": why_preset_from,
+    "pci_scope": pci_preset_from,
+    "neighbors": neighbors_preset_from,
+}
+
+
+def preset_from_result(result: QueryResult) -> dict | None:
+    """The animation for any graph query result, or None for kinds that have no paths (search)."""
+    builder = PRESET_BUILDERS.get(result.kind)
+    return builder(result) if builder else None
 
 
 def build_presets(conn: relate.Connection, extra_blast: list[str] | None = None) -> tuple[list[dict], list[str]]:
@@ -172,7 +216,7 @@ def _resolve(conn: relate.Connection, text: str) -> str:
     return search.resolve(conn, text).id
 
 
-# Groups that get the "What breaks if this changes?" / "Why is this failing?" buttons.
+# Groups that get the "Check tremor" / "Why is this failing?" buttons.
 EXPLORE_GROUPS = ("Service", "DataStore", "Resource")
 
 

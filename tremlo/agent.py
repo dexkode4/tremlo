@@ -72,7 +72,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "blast_radius",
-        "description": "What breaks if a node changes: every node that depends on it (up to 6 hops), with the "
+        "description": "What could be affected if a node changes: every node that depends on it (up to 6 hops), with the "
         "dependency path, the pipelines that deploy them, and any PCI data involved.",
         "input_schema": {"type": "object", "properties": {"node": NODE}, "required": ["node"]},
     },
@@ -162,6 +162,7 @@ class ToolOutcome:
     content: str  # JSON text sent back to the model
     summary: str  # one line shown to the user
     is_error: bool = False
+    result: Any = None  # the QueryResult behind it (graph queries only), for showing the evidence
 
 
 def _compact(result: QueryResult) -> dict:
@@ -238,7 +239,8 @@ def run_tool(conn: relate.Connection, name: str, args: dict[str, Any]) -> ToolOu
         return ToolOutcome(json.dumps({"error": f"nothing matches {exc.node_id!r}.{hint}"}), "no match", True)
     except (ValueError, relate.Error) as exc:  # bad arguments, rejected Cypher, Cypher syntax errors
         return ToolOutcome(json.dumps({"error": str(exc)}), f"error: {exc}"[:80], True)
-    return ToolOutcome(_clip(json.dumps(payload, default=str)), summary)
+    query_result = None if name == "run_cypher" else result
+    return ToolOutcome(_clip(json.dumps(payload, default=str)), summary, result=query_result)
 
 
 # --- providers ----------------------------------------------------------------------
@@ -442,7 +444,7 @@ class OpenAIBackend(Backend):
 @dataclass
 class AgentResult:
     answer: str
-    tool_calls: list[dict] = field(default_factory=list)  # {name, input, summary, is_error}
+    tool_calls: list[dict] = field(default_factory=list)  # {name, input, summary, is_error, result}
     stop_reason: str | None = None
     refused: bool = False
     budget_exhausted: bool = False
@@ -507,7 +509,8 @@ class Agent:
                     executed += 1
                     outcome = self._run(call, executed)
                 result.tool_calls.append(
-                    {"name": call.name, "input": call.input, "summary": outcome.summary, "is_error": outcome.is_error}
+                    {"name": call.name, "input": call.input, "summary": outcome.summary,
+                     "is_error": outcome.is_error, "result": outcome.result}
                 )
                 outcomes.append((call, outcome))
             self.backend.add_tool_results(outcomes)

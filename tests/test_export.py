@@ -198,17 +198,28 @@ def test_committed_export_matches_the_committed_store():
     assert json.loads((config.WEB_DIR / "graph.json").read_text()) == fresh
 
 
-def test_page_works_offline_and_names_its_files():
+WEB_SRC = config.ROOT / "web-src" / "src"
+
+
+def test_page_is_one_self_contained_file():
+    """web/index.html is built from web-src/ with everything inlined, so it works offline and from disk."""
     page = (config.WEB_DIR / "index.html").read_text()
     assert "<title>Tremlo</title>" in page
-    assert 'src="vendor/cytoscape.min.js"' in page and 'src="graph.js"' in page
+    assert re.findall(r"<script[^>]*\bsrc=\"([^\"]+)\"", page) == ["graph.js"]  # only the data file is external
     assert not re.findall(r'(?:src|href)="https?://', page)  # no CDN or other network dependency
-    vendor = (config.WEB_DIR / "vendor" / "cytoscape.min.js").read_text()
-    assert "Cytoscape Consortium" in vendor and "Permission is hereby granted" in vendor  # MIT notice kept
-    assert not re.search(r"\.(innerHTML|outerHTML)\b|insertAdjacentHTML|document\.write", page)  # data goes in as text only
+    assert not re.findall(r'<link[^>]+rel="stylesheet"', page)  # styles and fonts are inlined
+    assert len(page) < 2_000_000
+    assert not (config.WEB_DIR / "vendor").exists()  # the old Cytoscape build is gone
 
 
-# --- per-node questions ("What breaks if this changes?" / "Why is this failing?") -----------
+def test_page_source_never_injects_html():
+    """Graph data reaches the page only as React text, never as raw HTML."""
+    for source in WEB_SRC.glob("*.js*"):
+        text = source.read_text()
+        assert "dangerouslySetInnerHTML" not in text and not re.search(r"\.(innerHTML|outerHTML)\s*=", text), source
+
+
+# --- per-node questions ("Check tremor" / "Why is this failing?") ----------------------------
 
 
 def test_explore_covers_every_infrastructure_node(built):
@@ -284,5 +295,21 @@ def test_export_stays_small_enough_to_ship(built):
 
 def test_page_offers_the_per_node_buttons():
     page = (config.WEB_DIR / "index.html").read_text()
-    assert "What breaks if this changes?" in page and "Why is this failing?" in page
-    assert "explorePreset" in page and "data.explore" in page
+    assert "Check tremor" in page and "Why is this failing?" in page
+    source = (WEB_SRC / "data.js").read_text()
+    assert "explorePreset" in source and "data.explore" in source
+
+
+def test_page_reads_the_export_fields_it_needs(built):
+    """The page relies on these export fields; renaming one in export.py must fail here first."""
+    source = "\n".join(p.read_text() for p in WEB_SRC.glob("*.js*"))
+    for preset in built["presets"]:
+        for key in ("id", "title", "question", "kind", "layers", "answers", "cypher", "params", "empty"):
+            assert key in preset and key in source, key
+    node = built["nodes"][0]["data"]
+    for key in ("id", "name", "group", "kind", "description", "classification", "source", "props"):
+        assert key in node and key in source, key
+    for key in ("source", "target", "rel"):
+        assert key in built["edges"][0]["data"] and key in source, key
+    for key in ("blast", "why", "cypher", "why_params"):
+        assert key in built["explore"] and key in source, key
