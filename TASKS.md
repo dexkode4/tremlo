@@ -280,35 +280,37 @@ Goal: verify the real Relate API before writing any project code. Everything lea
 ## Milestone 5 — Agent ★ (Day 6–7 · Dec 6–7)
 
 ### 5A. Config
-- [ ] **M5.1** Read `LLM_PROVIDER`, `LLM_MODEL`, API key from env/.env in `config.py`.
-- [ ] **M5.2** Pick and document the default model (Anthropic).
-- [ ] **M5.3** Lazy-import the LLM SDK so core install doesn't need it.
+- [x] **M5.1** Read `LLM_PROVIDER`, `LLM_MODEL`, API key from env/.env in `config.py`.
+- [x] **M5.2** Pick and document the default model (Anthropic). *(default `claude-opus-5-5`, set in `.env.example`)*
+- [x] **M5.3** Lazy-import the LLM SDK so core install doesn't need it.
 
 ### 5B. Tools
-- [ ] **M5.4** JSON-schema tool def: `find_node(text)`.
-- [ ] **M5.5** Tool def: `blast_radius(id)`.
-- [ ] **M5.6** Tool def: `root_cause(id, at?, window?)`.
-- [ ] **M5.7** Tool def: `pci_scope()`.
-- [ ] **M5.8** Tool def: `neighbors(id, depth)`.
-- [ ] **M5.9** Tool def: `run_cypher(query)`.
-- [ ] **M5.10** Read-only guard for `run_cypher`: reject `CREATE|MERGE|SET|DELETE|REMOVE|DROP|LOAD` (case-insensitive, outside strings).
-- [ ] **M5.11** Truncate large tool outputs before sending to the model.
+- [x] **M5.4** JSON-schema tool def: `find_node(text)`.
+- [x] **M5.5** Tool def: `blast_radius(id)`.
+- [x] **M5.6** Tool def: `root_cause(id, at?, window?)`.
+- [x] **M5.7** Tool def: `pci_scope()`.
+- [x] **M5.8** Tool def: `neighbors(id, depth)`.
+- [x] **M5.9** Tool def: `run_cypher(query)`.
+- [x] **M5.10** Read-only guard for `run_cypher`: reject `CREATE|MERGE|SET|DELETE|REMOVE|DROP|LOAD` (case-insensitive, outside strings).
+- [x] **M5.11** Truncate large tool outputs before sending to the model.
 
 ### 5C. Loop
-- [ ] **M5.12** Write system prompt: answer only from tool results, always cite the path, say when unsure.
-- [ ] **M5.13** Implement tool-calling loop with max 6 tool calls.
-- [ ] **M5.14** Print each tool call (name + args) live with `rich`.
-- [ ] **M5.15** Print final answer in a panel.
-- [ ] **M5.16** Handle API errors (bad key, rate limit) with a clear message.
+- [x] **M5.12** Write system prompt: answer only from tool results, always cite the path, say when unsure.
+- [x] **M5.13** Implement tool-calling loop with max 6 tool calls.
+- [x] **M5.14** Print each tool call (name + args) live with `rich`.
+- [x] **M5.15** Print final answer in a panel.
+- [x] **M5.16** Handle API errors (bad key, rate limit) with a clear message.
 
 ### 5D. CLI + fallback
-- [ ] **M5.17** `tremlo ask "<question>"` command.
-- [ ] **M5.18** No key → explain how to set it, then suggest the deterministic equivalent (e.g. `tremlo why "checkout 502s"`).
-- [ ] **M5.19** Manual test: "checkout is throwing 502s, what changed?" → names `chg-0412` with path.
-- [ ] **M5.20** Manual test: "what breaks if I change sg-payments?"
-- [ ] **M5.21** Manual test: "what's in PCI scope?"
-- [ ] **M5.22** Unit test: `run_cypher` guard rejects write clauses.
-- [ ] **M5.23** Unit test: no-key path exits cleanly with suggestion.
+- [x] **M5.17** `tremlo ask "<question>"` command.
+- [x] **M5.18** No key → explain how to set it, then suggest the deterministic equivalent (e.g. `tremlo why "checkout 502s"`).
+- [x] **M5.19** Manual test: "checkout is throwing 502s, what changed?" → names `chg-0412` with path. *(passed live on 2026-12-02: openai, gpt-6-luna)*
+- [x] **M5.20** Manual test: "what breaks if I change sg-payments?" *(passed live on 2026-12-02: openai, gpt-6-luna)*
+- [x] **M5.21** Manual test: "what's in PCI scope?" *(passed live on 2026-12-02: openai, gpt-6-luna)*
+- [x] **M5.22** Unit test: `run_cypher` guard rejects write clauses.
+- [x] **M5.23** Unit test: no-key path exits cleanly with suggestion.
+- [x] **M5.24** Add OpenAI as a second provider (`LLM_PROVIDER=openai`, `OPENAI_API_KEY`), same tools and loop. *(added after M5; default model `gpt-6.2-sol` is unverified against a live key)*
+- [x] **M5.25** Run both backends through the real SDK clients against a fake HTTP server. *(`tests/test_sdk_integration.py`)*
 
 **Gate M5:** `tremlo ask` names `chg-0412` with path; graceful no-key fallback.
 

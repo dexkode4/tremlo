@@ -163,5 +163,47 @@ def pci(db: Path = DB_OPTION, as_json: bool = JSON_OPTION) -> None:
     _run_query(db, as_json, lambda c, _: queries.pci_scope(c), render.print_pci)
 
 
+@app.command()
+def ask(
+    question: str = typer.Argument(..., help='A question in plain English, e.g. "checkout is throwing 502s, what changed?".'),
+    db: Path = DB_OPTION,
+) -> None:
+    """Ask in plain English (needs an LLM API key; see .env.example)."""
+    from tremlo import agent
+
+    provider = agent.provider_name()
+    problem = agent.provider_error(provider)
+    if problem:
+        console.print(f"[red]error:[/red] {problem}")
+        raise typer.Exit(1)
+    if not agent.has_api_key(provider):
+        key = agent.KEY_VARS[provider][0]
+        console.print(f"[yellow]`tremlo ask` needs an API key for {provider}, and {key} is not set.[/yellow]")
+        console.print(f"Copy .env.example to .env and set {key} (or export it), then run this again.")
+        console.print("Everything else works without a key. The closest command for your question:")
+        console.print(f"  [bold]{agent.suggest_command(question)}[/bold]")
+        raise typer.Exit(1)
+    try:
+        backend = agent.make_backend(provider)
+    except RuntimeError as exc:
+        console.print(f"[red]error:[/red] {exc}")
+        raise typer.Exit(1)
+
+    console.print(f"[dim]{backend.provider} · {backend.model}[/dim]")
+    try:
+        with _open_store(db) as conn:
+            result = agent.Agent(conn, backend, console=console).ask(question)
+    except agent.LLMError as exc:
+        console.print(f"[red]error:[/red] {exc}")
+        raise typer.Exit(1)
+    except Exception as exc:
+        message = backend.describe_error(exc)
+        if message is None:
+            raise
+        console.print(f"[red]error:[/red] {message}")
+        raise typer.Exit(1)
+    agent.print_answer(console, result)
+
+
 if __name__ == "__main__":
     app()

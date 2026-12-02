@@ -23,6 +23,6 @@ DB_PATH = Path(os.environ.get("TREMLO_DB", ROOT / "data" / "tremlo.rl"))
 SAMPLE_DIR = Path(os.environ.get("TREMLO_SAMPLE_DIR", ROOT / "sample-infra"))
 WEB_DIR = ROOT / "web"
 
-LLM_PROVIDER = os.environ.get("LLM_PROVIDER", "anthropic")
-LLM_MODEL = os.environ.get("LLM_MODEL", "claude-sonnet-5-5")
-ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
+# Default model per LLM provider. LLM_MODEL in .env overrides the one for the active provider.
+# The OpenAI id comes from OpenAI's published model list and has not been run against a live key here.
+DEFAULT_MODELS = {"anthropic": "claude-opus-5-5", "openai": "gpt-6.2-sol"}
