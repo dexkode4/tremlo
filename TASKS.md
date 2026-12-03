@@ -391,28 +391,28 @@ Deadline: **Thu Dec 11, 6:00 PM PST**. Aim to submit by **Dec 11 noon PST**. "Yo
 
 - [x] **S1 · Claude · Replace README placeholders** with `https://github.com/dexkode4/tremlo.git`.
   Done when: no `<this repository>`, `<owner>` or `<you>` left in README.md. *(done Dec 3)*
-- [ ] **S2 · Claude + you · Commit and push everything.** *(target Dec 4)*
+- [x] **S2 · Claude + you · Commit and push everything.** *(done Dec 3: pushed as `c9bfd88`)*
   1. Claude: commit the uncommitted work (README production section, `docs/graph-json.md`, its test, TASKS.md).
   2. You: `git push origin main`. `main` was 2 commits ahead of GitHub on Dec 3.
   Done when: `git status -sb` shows `## main...origin/main` with nothing ahead.
-- [ ] **S3 · You · Make the repository public and add topics** (covers M8.10, M8.11, M8.18). *(target Dec 4)*
+- [x] **S3 · You · Make the repository public and add topics** (covers M8.10, M8.11, M8.18). *(done Dec 3: public, both topics set)*
   1. GitHub → dexkode4/tremlo → **Settings → General → Danger Zone → Change visibility → Public**.
   2. Repository home page → ⚙ next to **About** → **Topics**: `relate`, `relate-neo4j-hackathon` → Save.
   Done when: https://github.com/dexkode4/tremlo opens in a private/incognito window and shows both topics.
-- [ ] **S4 · Claude · Check the first CI run is green.** *(right after S2/S3)*
+- [x] **S4 · Claude · Check the first CI run is green.** *(done Dec 3: run for `c9bfd88` green on all 5 jobs, incl. Python 3.10 and the page-build check)*
   1. Open the repo's **Actions** tab (or `gh run list`).
   2. Both jobs must pass: **tests** (Python 3.10, 3.12, 3.14 on Linux; 3.14 on macOS) and **Browser view is built from its source**.
   3. If one fails: fix, push, repeat. Python 3.10 has never been run before this.
   Done when: the latest run on `main` is green for every job.
-- [ ] **S5 · Claude, then ideally you on another machine · Fresh-clone test from GitHub** (covers M8.12, M8.24). *(after S3)*
+- [x] **S5 · Claude, then ideally you on another machine · Fresh-clone test from GitHub** (covers M8.12, M8.24). *(done Dec 3 by Claude from GitHub in a clean environment: first result at 68 s, 299 passed / 12 skipped. A run on a second machine by you is still a good idea.)*
   1. In an empty folder: `git clone https://github.com/dexkode4/tremlo.git && cd tremlo`, then `make install` and `make demo`, timed, with no API key set.
   2. Check `data/tremlo.rl` and `web/index.html` arrived, and `make test` passes.
   Done when: the first result appears in under 2 minutes, following the README only.
 - [ ] **S6 · You · Confirm two wordings.** *(target Dec 4)*
-  1. **LICENSE**: is "Copyright (c) 2026 Kabir" the right name, and MIT the licence you want?
+  1. **LICENSE**: is "Copyright (c) 2026 Kabir" the right name, and MIT the licence you want? *(confirmed Dec 3: Kabir, MIT)*
   2. **README → AI usage**: is the description of your role and of the AI tools accurate? The hackathon requires this disclosure.
   Done when: you've said "OK" or given the corrections, and they're committed.
-- [ ] **S7 · Claude · Update the demo script** in DESIGN.md §14 for the current product: "Check tremor" wording, top-to-bottom graph, collapsible panel, `#why:checkout` links, `tremlo ask` with OpenAI. *(target Dec 5)*
+- [x] **S7 · Claude · Update the demo script** in DESIGN.md §14 for the current product: "Check tremor" wording, top-to-bottom graph, collapsible panel, `#why:checkout` links, `tremlo ask` with OpenAI. *(done Dec 3: [docs/demo-script.md](docs/demo-script.md))*
   Done when: the script has exact commands, the browser link to open, and timings that add up to 2:00 or less.
 - [ ] **S8 · You · Record and upload the video** (covers M8.1–M8.9 below and M8.22). *(target Dec 8–9)*
   1. Follow the updated script. Use a large terminal font and close unrelated tabs.
@@ -441,9 +441,9 @@ Deadline: **Thu Dec 11, 6:00 PM PST**. Aim to submit by **Dec 11 noon PST**. "Yo
 - [ ] **M8.9** Edit, check length ≤ 2:00, upload as public; copy link.
 
 ### 8B. Publish
-- [ ] **M8.10** Create public GitHub repo `tremlo`; push.
-- [ ] **M8.11** Set topics `relate`, `relate-neo4j-hackathon`.
-- [ ] **M8.12** Confirm `data/tremlo.rl` is in the pushed repo.
+- [x] **M8.10** Create public GitHub repo `tremlo`; push. *(done: public at github.com/dexkode4/tremlo)*
+- [x] **M8.11** Set topics `relate`, `relate-neo4j-hackathon`. *(done)*
+- [x] **M8.12** Confirm `data/tremlo.rl` is in the pushed repo. *(done: verified in the fresh clone)*
 - [ ] **M8.13** Add video link to README.
 
 ### 8C. Devpost
@@ -453,13 +453,13 @@ Deadline: **Thu Dec 11, 6:00 PM PST**. Aim to submit by **Dec 11 noon PST**. "Yo
 - [ ] **M8.17** Submit before **Dec 11, 6:00 PM PST** (aim for Dec 11 noon).
 
 ### 8D. Final checklist (DESIGN §17)
-- [ ] **M8.18** Public repo + topics.
+- [x] **M8.18** Public repo + topics. *(done)*
 - [x] **M8.19** `data/tremlo.rl` committed. *(done: committed)*
 - [x] **M8.20** README per template + AI usage + LLM provider/model/key location. *(done in M7; S6 confirms the AI-usage wording)*
 - [x] **M8.21** `.env.example` present; no secrets in history. *(done: checked in M7.13; recheck after S2)*
 - [ ] **M8.22** Demo video 1–2 min, publicly viewable.
 - [ ] **M8.23** Devpost complete.
-- [ ] **M8.24** Fresh-clone test passed.
+- [x] **M8.24** Fresh-clone test passed. *(done Dec 3: from GitHub, 68 s to first result)*
 
 ---
 

@@ -327,12 +327,15 @@ Plus a 20-second GIF/screenshot of the web view near the top.
 
 ## 14. Demo video script (≤ 2 min)
 
-1. (0:00–0:15) Problem: "Checkout is down. Something changed. What?"
-2. (0:15–0:40) `tremlo why "checkout 502s"` → `chg-0412` on `sg-payments`, path shown, Cypher shown.
-3. (0:40–1:05) Web view: tremor animation from `sg-payments` outward — blast radius.
-4. (1:05–1:25) `tremlo pci` → scope with reasons.
-5. (1:25–1:45) `tremlo ask ...` with visible tool calls; mention MCP.
-6. (1:45–2:00) "One file. No server. Clone and run." Show `data/tremlo.rl` + Relate.
+The recordable version, with exact commands, clicks, on-screen results and spoken lines, is in
+[docs/demo-script.md](docs/demo-script.md). The outline:
+
+1. (0:00–0:12) Hook, in the browser overview: "Checkout is throwing 502s. Something changed. What?"
+2. (0:12–0:38) `tremlo why "checkout 502s"` → `chg-0412` on `sg-payments`, the evidence path and the Cypher.
+3. (0:38–1:02) Browser: "Root cause: checkout" (the tremor travels from the change to checkout), then "Tremor check: sg-payments" (what could be affected).
+4. (1:02–1:20) `tremlo pci` → scope with reasons.
+5. (1:20–1:45) `tremlo ask …` with visible tool calls; mention MCP.
+6. (1:45–2:00) "One file. No server. Clone and run." Show `data/tremlo.rl` and the GitHub repo.
 
 ## 15. Testing
 

@@ -20,6 +20,9 @@
   --tile: #262626;
   --tile-border: #4c4c4c;
   --edge: #6f6f6f;
+  --glass-tint: rgba(30, 30, 34, 0.46);
+  --glass-edge: rgba(255, 255, 255, 0.10);
+  --glass-highlight: rgba(255, 255, 255, 0.14);
   --c-Service: #33b1ff;
   --c-DataStore: #d4bbff;
   --c-Resource: #f1c21b;
@@ -37,6 +40,7 @@
     --accent: #eb6200; --accent-soft: rgba(235, 98, 0, 0.12); --accent-ink: #ffffff;
     --focus: #0f62fe; --link: #0f62fe; --pci: #da1e28;
     --canvas: #f4f4f4; --grid: #c6c6c6; --tile: #ffffff; --tile-border: #c6c6c6; --edge: #8d8d8d;
+    --glass-tint: rgba(255, 255, 255, 0.55); --glass-edge: rgba(0, 0, 0, 0.08); --glass-highlight: rgba(255, 255, 255, 0.9);
     --c-Service: #0072c3; --c-DataStore: #8a3ffc; --c-Resource: #b28600; --c-Pipeline: #198038; --c-Change: #da1e28; --c-Control: #0f62fe;
   }
 }
@@ -73,14 +77,25 @@ button { font: inherit; color: inherit; }
 
 /* --- canvas ------------------------------------------------------------------------------ */
 .canvas { position: relative; background: var(--canvas); min-width: 0; }
-.flow { position: absolute; inset: 64px 0 0 0; }  /* below the banner, so tiles never sit under its text */
+.flow { position: absolute; inset: 0; }  /* full height: the banner floats over it, and fits keep tiles below it */
 .react-flow { --xy-background-color: var(--canvas); --xy-edge-stroke: var(--edge); --xy-edge-stroke-width: 1.5;
   --xy-controls-button-background-color: var(--layer); --xy-controls-button-background-color-hover: var(--layer-hover);
   --xy-controls-button-color: var(--text); --xy-controls-button-border-color: var(--layer-2);
   --xy-attribution-background-color: transparent; }
 .react-flow__controls { box-shadow: none; border: 1px solid var(--layer-2); border-radius: 8px; overflow: hidden; }
 .react-flow__attribution a { color: var(--text-3); }
-.banner { position: absolute; z-index: 5; left: 16px; top: 12px; right: 16px; pointer-events: none; }
+/* "Liquid glass": a translucent tint over a blurred, slightly more saturated view of the graph behind,
+   with a hairline border, a soft highlight along the top edge and a gentle drop shadow. */
+.banner { position: absolute; z-index: 5; left: 16px; top: 12px; max-width: calc(100% - 32px); pointer-events: none;
+  padding: 10px 16px 11px; border-radius: 16px;
+  background: var(--glass-tint);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
+  border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), inset 0 -1px 0 rgba(0, 0, 0, 0.12), 0 10px 30px rgba(0, 0, 0, 0.28); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .banner { background: var(--layer); }  /* no blur support: fall back to a solid panel so text stays readable */
+}
 .banner-title { font-size: 16px; font-weight: 600; }
 .banner-sub { color: var(--text-3); font-size: 12px; margin-top: 2px; }
 .legend { position: absolute; z-index: 5; right: 12px; bottom: 26px; display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: flex-end;
@@ -204,7 +219,6 @@ button { font: inherit; color: inherit; }
   .topbar { height: 48px; }
   .brand-sub, .topbar-meta { display: none; }
   .subbar { flex-wrap: wrap; padding: 8px 16px; }
-  .crumb-extra { display: none; }
   .crumbs { flex: 1 1 100%; }
   .main { grid-template-columns: 1fr; }
   .canvas { height: 62vh; }

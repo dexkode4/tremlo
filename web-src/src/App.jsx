@@ -17,6 +17,10 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const NO_LIGHT = { nodes: new Map(), edges: new Set() };
 const STEP_MS = 700;
+// The question banner floats over the top of the canvas, so every fit keeps its top edge clear of it.
+const BANNER_CLEARANCE = "84px";
+const OVERVIEW_PADDING = { top: BANNER_CLEARANCE, x: "3%", bottom: "4%" };
+const FOCUS_PADDING = { top: BANNER_CLEARANCE, x: "10%", bottom: "8%" };
 const KIND_ICON = { blast_radius: Activity, root_cause: Search, pci_scope: ShieldAlert };
 const TABS = [["ask", "Ask"], ["nodes", "Nodes"], ["answer", "Answer"], ["details", "Details"]];
 const PANEL_KEY = "tremlo.panelOpen";
@@ -127,9 +131,9 @@ export default function App({ data }) {
       let done;
       if (ids && ids.length) {
         // An answer: always show every node on its path, even if that means zooming out.
-        done = await flow.fitView({ nodes: ids.map((id) => ({ id })), padding: 0.25, maxZoom: 1.25, duration });
+        done = await flow.fitView({ nodes: ids.map((id) => ({ id })), padding: FOCUS_PADDING, maxZoom: 1.25, duration });
       } else {
-        done = await flow.fitView({ padding: 0.08, maxZoom: 1.25, duration }); // the whole graph
+        done = await flow.fitView({ padding: OVERVIEW_PADDING, maxZoom: 1.25, duration }); // the whole graph
       }
       if (!done && tries++ < 20) timer = setTimeout(attempt, 100);
     };
@@ -230,8 +234,6 @@ export default function App({ data }) {
 
       <div className="subbar">
         <nav className="crumbs" aria-label="Location">
-          <span className="crumb-extra">Tremlo</span><span className="sep crumb-extra">/</span>
-          <span className="crumb-extra">Infrastructure graph</span><span className="sep crumb-extra">/</span>
           <strong>{active ? active.title : "Overview"}</strong>
           <span className="tag">{nodeTotal} nodes · {edgeTotal} edges</span>
         </nav>
