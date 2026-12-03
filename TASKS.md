@@ -341,6 +341,7 @@ Goal: verify the real Relate API before writing any project code. Everything lea
 - [x] **M6.16** Draft README section "Use Tremlo's graph from any MCP agent" with 2 example prompts.
 - [x] **M6.18** Per-node questions in the web view: `tremlo export` precomputes blast radius and root cause for all 23 infrastructure nodes; selecting a node offers both animations. *(added after M6)*
 - [x] **M6.19** Rebuilt the web view with React Flow + dagre + Lucide icons + IBM Plex (Carbon-style panel, n8n-style canvas) as one inlined `web/index.html` built from `web-src/`; CI checks the committed build matches its source. *(added after M7)*
+- [x] **M6.20** Incident mode: red incident strip with **Find the cause**, FAILING badge on the service named by `incident_node` in `changes.json` (exported as `meta.incident`). *(added Dec 3)*
 
 ### 6D. Stretch ☆
 - [ ] **M6.17** ☆ Try `@relate/relate-wasm` opening `tremlo.rl` in-browser (only if M0.12 is positive).
@@ -428,6 +429,7 @@ Deadline: **Thu Dec 11, 6:00 PM PST**. Aim to submit by **Dec 11 noon PST**. "Yo
 **Optional, if there's time**
 - [ ] **O1 · You · MCP in Claude Desktop** (M6.15, 5 minutes): `tremlo mcp-config` → paste into `claude_desktop_config.json` → restart → ask the README's first MCP prompt. Then the video can say "works with Claude Desktop".
 - [ ] **O2 · Claude · Change-aware tremor check for firewall rules** (1–2 days): say "this change will block `checkout` → `payments`" instead of "could be affected". The strongest demo upgrade, but not required.
+- [ ] **O3 · Claude · Multiple incidents + shared cause** (about half a day, plus sample data and script changes): an `incidents` list in `changes.json` (the single fields keep working), root cause per incident time, one strip line and FAILING badge per failing service, and a query that ranks recent changes every failing service depends on. Decided Dec 3: planned, not before submission.
 
 ### 8A. Demo video (≤ 2 min, per DESIGN §14)
 - [ ] **M8.1** Prepare terminal (large font, clean prompt) and browser tab.

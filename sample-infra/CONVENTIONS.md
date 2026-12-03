@@ -31,4 +31,5 @@ How the sample files encode relationships. The ingesters (`tremlo/ingest/`) rely
 
 ## Changes (`changes.json`)
 - `incident_at` is the fixed time of the planted incident. Queries default to it, so the demo is reproducible.
+- `incident` describes it in one line, and `incident_node` names the failing service (optional). The browser view uses them for its incident strip and FAILING badge.
 - `modifies` lists node ids. `pipeline` (optional) is a Pipeline id.

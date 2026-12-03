@@ -3,6 +3,11 @@
   "title": "Tremlo",
   "tagline": "See the tremor before you ship.",
   "incident_at": "2026-11-30T16:00:00Z",
+  "incident": {
+   "at": "2026-11-30T16:00:00Z",
+   "summary": "checkout returns 502s: it can no longer reach payments",
+   "node": "checkout"
+  },
   "node_counts": {
    "Resource": 13,
    "Service": 6,

@@ -4,7 +4,7 @@ See the tremor before you ship. Tremlo loads your Terraform, Kubernetes and CI/C
 [Relate](https://relatedb.ai) graph file and answers three questions with the exact dependency path as
 evidence: **what could be affected if I change this, which change caused this outage, and what is in PCI scope.**
 
-![Tremlo's browser view answering "Why is checkout failing?": the change chg-0412 to the sg-payments firewall is highlighted, with the path checkout → payments → sg-payments ← chg-0412 and the Cypher query that found it](docs/img/web-view.png)
+![Tremlo's browser view during the planted incident (red incident strip, checkout marked FAILING) answering "Why is checkout failing?": the change chg-0412 to the sg-payments firewall is highlighted, with the path checkout → payments → sg-payments ← chg-0412 and the Cypher query that found it](docs/img/web-view.png)
 
 ```text
 $ tremlo why "checkout 502s"          # output abridged
@@ -145,12 +145,14 @@ make web          # serves http://localhost:8000 (Ctrl+C to stop)
 Or open `web/index.html` directly in a browser. It is one self-contained file (code, styles and fonts
 inlined), so it needs no server and no internet.
 
-The graph reads top to bottom: arrows point to what each thing needs, so services are at the top and the infrastructure they rely on is below them. Every node is a tile with an
+By default the graph reads top to bottom: arrows point to what each thing needs, so services are at the top and the infrastructure they rely on is below them. Every node is a tile with an
 icon for its kind (server, database, firewall, network, key, bucket, change, pipeline); dashed lines are
 changes and deploys.
 
+- **Incident strip:** when the store records an incident (`incident` and `incident_node` in `changes.json`), a red strip under the title says what is failing and since when, and the failing service carries a red **FAILING** badge. **Find the cause** runs the root-cause question for it. The × hides the strip.
 - **Ask tab:** pick one of the three questions and watch the "tremor" spread hop by hop. The **Answer** tab lists each result with its path and shows the Cypher that produced it. Click an answer to see just its path.
 - **Nodes tab:** search by name and show or hide groups (pipelines and changes are hidden at first).
+- **Layout:** the arrow buttons in the toolbar choose which way the graph reads: top to bottom (the default), left to right, bottom to top or right to left. The browser remembers your choice. Changing it lays the graph out again and puts dragged tiles back.
 - **Arrange:** drag any tile to move it; your arrangement stays while you ask questions. The grid button in the zoom controls (bottom left), or **Reset**, puts every tile back.
 - **Details tab:** click any node, on the graph or in the list, for its properties and connections. Services, data stores and resources also get two buttons, **Check tremor** (what could be affected if it changes) and **Why is this failing?**, which play the same animation for that node.
 - **Links:** link straight to a question or a node, for example `web/index.html#why:checkout`, `#blast:payments-db`, `#pci` or `#node:payments`.
@@ -270,6 +272,7 @@ from the file on disk, offline.
 | Same, automatically in PR review: CI posts the tremor check as a PR comment | (CI template) | planned |
 | During an outage | `tremlo why "checkout 502s" --db tremlo.rl` looks back from now and names the likely change, with the path. Nothing to paste. | works today, once changes are recorded |
 | Same, started by an alert (PagerDuty, Alertmanager) at the alert's time | `tremlo why <service> --at <alert time>` | planned hook |
+| Several incidents at once: one strip line and FAILING badge per failing service, each checked from its own start time, plus a **shared cause** check (recent changes that every failing service depends on, ranked first) | `incidents` list in `changes.json` | planned (today: one incident) |
 | Plain English, browser view, MCP | `tremlo ask`, `web/index.html`, `tremlo mcp-config` | works today |
 | Compliance review | `tremlo pci --db tremlo.rl` | works today |
 

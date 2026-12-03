@@ -44,6 +44,7 @@ def test_every_node_and_edge_is_exported(built):
     assert len(built["nodes"]) == 35 and len(built["edges"]) == 80
     assert {n["data"]["group"] for n in built["nodes"]} == {"Resource", "Service", "DataStore", "Pipeline", "Change"}
     assert built["meta"]["incident_at"] == "2026-11-30T16:00:00Z"
+    assert built["meta"]["incident"]["node"] == "checkout"
     assert sum(built["meta"]["node_counts"].values()) == 35
 
 
@@ -313,6 +314,8 @@ def test_page_reads_the_export_fields_it_needs(built):
         assert key in built["edges"][0]["data"] and key in source, key
     for key in ("blast", "why", "cypher", "why_params"):
         assert key in built["explore"] and key in source, key
+    for key in ("at", "summary", "node"):
+        assert key in built["meta"]["incident"] and f"incident.{key}" in source, key
 
 
 def test_graph_json_doc_lists_every_exported_field(built):

@@ -28,7 +28,8 @@ on-screen result below was checked against the current build.
 
 - Run `make web` in a second terminal, then open http://localhost:8000. Size the window to roughly
   1400 × 860.
-- Click **Reset**, keep the right-hand panel open, and stay on the **Ask** tab.
+- Click **Reset**, keep the right-hand panel open, and stay on the **Ask** tab. Reload the page if you hid
+  the red incident strip, so it shows again.
 - Turn off notifications (Do Not Disturb) and close other tabs.
 
 **Recording:** any screen recorder (macOS: ⇧⌘5). Record each scene separately; joining them is easier
@@ -38,10 +39,12 @@ than one perfect take. `tremlo ask` takes a few seconds to answer, so speed that
 
 ### 1. Hook (0:00–0:12) · Browser, overview
 
-**On screen:** the whole graph, top to bottom: storefront, checkout and the other services at the top,
-databases and IAM roles in the middle, firewalls and subnets below, the VPC at the bottom.
+**On screen:** the red incident strip under the title ("checkout returns 502s: it can no longer reach
+payments, since 2026-11-30 16:00 UTC"), and the whole graph, top to bottom: storefront, checkout and the
+other services at the top, databases and IAM roles in the middle, firewalls and subnets below, the VPC at the
+bottom. `checkout` has a pulsing red FAILING badge.
 
-**Do:** nothing. Optionally hover over `checkout`.
+**Do:** nothing. Optionally point the cursor at the FAILING badge on `checkout`.
 
 **Say:**
 > "Checkout is throwing 502s. Something changed, but the answer is spread across Terraform, Kubernetes and
@@ -68,7 +71,8 @@ databases and IAM roles in the middle, firewalls and subnets below, the VPC at t
 
 **Do:**
 
-1. In the **Ask** tab, click **Root cause: checkout**. The glow starts at the change `chg-0412` and travels
+1. Click **Find the cause** in the red incident strip (or **Root cause: checkout** in the **Ask** tab;
+   they run the same question). The button changes to "Showing the likely cause", and the glow starts at the change `chg-0412` and travels
    to `sg-payments`, then `payments`, then `checkout`. At the end, `chg-0412` turns solid orange, marked CULPRIT.
 2. Then click **Tremor check: sg-payments**. The tremor spreads up from the firewall to `payments` (tagged
    PCI), then `checkout`, then `storefront`.

@@ -20,7 +20,7 @@ The output is deterministic (no timestamps), so re-exporting an unchanged store 
 
 | Key | What it holds |
 |---|---|
-| `meta` | Title, tagline, incident time, counts, and the Cypher used to read nodes and edges |
+| `meta` | Title, tagline, the incident, counts, and the Cypher used to read nodes and edges |
 | `nodes` | Every node, in Cytoscape-style `{ "data": … }` objects |
 | `edges` | Every relationship, in the same style |
 | `presets` | The featured questions with their answers and animation steps |
@@ -32,6 +32,7 @@ The output is deterministic (no timestamps), so re-exporting an unchanged store 
 |---|---|---|
 | `title`, `tagline` | string | Display text |
 | `incident_at` | string or `null` | Stored incident time (ISO-8601 UTC). Root-cause answers look back from it; `null` when the store has none |
+| `incident` | object or `null` | The recorded incident: `at` (same as `incident_at`), `summary` (one line) and `node` (the failing service's id, or `null` if unknown or not in the graph). The browser view shows it as a red strip and marks `node` FAILING; `null` when the store has none |
 | `node_counts` | object | Nodes per label, e.g. `{ "Service": 6, … }` |
 | `edge_counts` | object | Relationships per type, e.g. `{ "DEPENDS_ON": 38, … }` |
 | `nodes_cypher`, `edges_cypher` | string | The queries that read `nodes` and `edges` |

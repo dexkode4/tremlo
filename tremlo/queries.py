@@ -144,6 +144,19 @@ def parse_window(text: str) -> timedelta:
     return timedelta(**{{"m": "minutes", "h": "hours", "d": "days"}[match.group(2)]: int(match.group(1))})
 
 
+def incident(conn: relate.Connection) -> dict | None:
+    """The recorded incident: {at, summary, node}. `node` is None if unknown or not in the graph."""
+    rows = graph.run(
+        conn,
+        "MATCH (m:Meta {id: 'incident'}) OPTIONAL MATCH (n:Node {id: m.node}) "
+        "RETURN m.at AS at, m.description AS summary, n.id AS node",
+    )
+    if not rows or not rows[0]["at"]:
+        return None
+    row = rows[0]
+    return {"at": iso(parse_time(row["at"])), "summary": row["summary"], "node": row["node"]}
+
+
 def incident_time(conn: relate.Connection) -> datetime | None:
     """The planted incident's time, stored at ingest; None if the store has none."""
     rows = graph.run(conn, "MATCH (m:Meta {id: 'incident'}) RETURN m.at AS at")

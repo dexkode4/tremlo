@@ -89,6 +89,32 @@ def test_root_cause_evidence_path(ro):
     ]
 
 
+def test_incident_names_the_failing_service(ro):
+    assert queries.incident(ro) == {
+        "at": "2026-11-30T16:00:00Z",
+        "summary": "checkout returns 502s: it can no longer reach payments",
+        "node": "checkout",
+    }
+
+
+def test_incident_drops_a_node_that_is_not_in_the_graph(tmp_path):
+    import json, shutil
+    from tremlo import config, graph
+    from tremlo.ingest import run_all
+
+    infra = tmp_path / "infra"
+    shutil.copytree(config.SAMPLE_DIR, infra)
+    changes = json.loads((infra / "changes.json").read_text())
+    changes["incident_node"] = "no-such-service"
+    (infra / "changes.json").write_text(json.dumps(changes))
+    conn = graph.open_db(tmp_path / "t.rl", reset=True)
+    try:
+        run_all(infra, conn)
+        assert queries.incident(conn)["node"] is None
+    finally:
+        conn.close()
+
+
 def test_root_cause_defaults_to_the_stored_incident_time(ro):
     extra = queries.root_cause(ro, "checkout").extra
     assert extra["at"] == "2026-11-30T16:00:00Z"

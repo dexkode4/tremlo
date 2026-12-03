@@ -275,6 +275,7 @@ def build_graph(conn: relate.Connection, extra_blast: list[str] | None = None) -
             "title": "Tremlo",
             "tagline": "See the tremor before you ship.",
             "incident_at": queries.iso(incident) if incident else None,
+            "incident": queries.incident(conn),
             "node_counts": graph.stats(conn)["nodes"],
             "edge_counts": graph.stats(conn)["edges"],
             "nodes_cypher": NODES_CYPHER,

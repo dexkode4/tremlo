@@ -54,7 +54,11 @@ button { font: inherit; color: inherit; }
 .load-error { padding: 24px; color: var(--text-2); }
 
 /* --- frame ----------------------------------------------------------------------------- */
-.app { display: grid; grid-template-rows: 48px 56px minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); height: 100%; }
+.app { display: grid; grid-template-rows: 48px 56px auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); height: 100%; }
+.topbar { grid-row: 1; }
+.subbar { grid-row: 2; }
+.incident-strip { grid-row: 3; }
+.main { grid-row: 4; }  /* explicit rows: the incident strip may be absent */
 .topbar { display: flex; align-items: center; justify-content: space-between; padding: 0 16px; border-bottom: 1px solid var(--layer-2); }
 .brand { display: flex; align-items: center; gap: 10px; }
 .brand-name { font-weight: 600; font-size: 16px; letter-spacing: 0.1px; }
@@ -73,6 +77,15 @@ button { font: inherit; color: inherit; }
 .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 500; }
 .btn-primary:hover:not([disabled]) { background: var(--accent); filter: brightness(1.08); }
 .main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; min-height: 0; }
+.incident-strip { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px 16px; font-size: 13px;
+  background: color-mix(in srgb, var(--pci) 13%, var(--bg)); border-bottom: 1px solid color-mix(in srgb, var(--pci) 45%, transparent); }
+.incident-icon { color: var(--pci); flex: none; }
+.incident-label { font-weight: 600; color: var(--pci); }
+.incident-text { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.incident-time { color: var(--text-3); white-space: nowrap; }
+.incident-actions { display: flex; align-items: center; gap: 4px; margin-left: auto; flex: none; }
+.btn-danger { background: var(--pci); border-color: var(--pci); color: #fff; font-weight: 500; }
+.btn-danger:hover:not([disabled]) { background: var(--pci); filter: brightness(1.08); }
 .main.panel-closed { grid-template-columns: minmax(0, 1fr); }
 
 /* --- canvas ------------------------------------------------------------------------------ */
@@ -98,12 +111,6 @@ button { font: inherit; color: inherit; }
 }
 .banner-title { font-size: 16px; font-weight: 600; }
 .banner-sub { color: var(--text-3); font-size: 12px; margin-top: 2px; }
-.legend { position: absolute; z-index: 5; right: 12px; bottom: 26px; display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: flex-end;
-  max-width: 70%; color: var(--text-3); font-size: 11px; pointer-events: none; }
-.legend span { display: inline-flex; align-items: center; gap: 6px; }
-.legend i { display: inline-block; width: 22px; height: 0; border-top: 2px solid var(--edge); }
-.legend .lg-dash { border-top-style: dashed; }
-.legend .lg-lit { border-top-color: var(--accent); border-top-width: 3px; }
 
 /* --- tiles (n8n style) ------------------------------------------------------------------------- */
 .tile { width: 132px; display: flex; flex-direction: column; align-items: center; text-align: center; cursor: grab; transition: opacity 0.3s; }
@@ -125,12 +132,33 @@ button { font: inherit; color: inherit; }
 .tile .react-flow__handle { width: 7px; height: 7px; background: var(--layer-2); border: 1px solid var(--tile-border); }
 .tile .react-flow__handle-top { top: -4px; }      /* on top of the card: arrows arrive here */
 .tile .react-flow__handle-bottom { bottom: -4px; } /* under the name: arrows leave from here */
+/* Side handles sit on the card's edges, level with its middle, not on the wider tile around it. */
+.tile .react-flow__handle-left { left: 26px; top: 36px; }
+.tile .react-flow__handle-right { right: 26px; left: auto; top: 36px; }
+.layout-picker { display: inline-flex; align-items: center; gap: 2px; height: 32px; padding: 2px; border-radius: 999px;
+  border: 1px solid var(--layer-2); }
+.layout-picker button { display: grid; place-items: center; width: 28px; height: 26px; border-radius: 999px; border: 0;
+  background: none; color: var(--text-3); cursor: pointer; }
+.layout-picker button:hover { color: var(--text); background: var(--layer-hover); }
+.layout-picker button[aria-checked="true"] { background: var(--layer-2); color: var(--text); }
+.layout-picker button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .tile.is-lit .tile-card { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
 .tile.is-lit .tile-icon { color: var(--accent); }
 .tile.is-culprit .tile-card { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 6px var(--accent-soft); }
 .tile.is-culprit .tile-icon { color: var(--accent-ink); }
 .tile.is-culprit .tile-name { color: var(--accent); font-weight: 600; }
 .tile.is-selected .tile-card { outline: 2px solid var(--focus); outline-offset: 3px; }
+/* The service the incident is about: red border with a glowing heartbeat and a ring that pings outward
+   every 1.6 s, FAILING tag on the left. */
+.tile.is-failing .tile-card { border-color: var(--pci); animation: failing 1.6s ease-in-out infinite; }
+.tile.is-failing .tile-card::before { content: ""; position: absolute; inset: -2px; border-radius: 16px;
+  border: 2px solid var(--pci); pointer-events: none; animation: failing-ping 1.6s ease-out infinite; }
+.tile.is-failing .tile-name { color: var(--pci); }
+@keyframes failing {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(250, 77, 86, 0.35), 0 0 12px 0 rgba(250, 77, 86, 0.25); }
+  50% { box-shadow: 0 0 0 5px rgba(250, 77, 86, 0.55), 0 0 28px 4px rgba(250, 77, 86, 0.45); }
+}
+@keyframes failing-ping { 0% { transform: scale(1); opacity: 0.9; } 80%, 100% { transform: scale(1.7); opacity: 0; } }
 .tile.is-faded { opacity: 0.18; }
 .ripple { position: absolute; inset: -2px; border-radius: 16px; border: 2px solid var(--accent); pointer-events: none;
   animation: ripple 0.9s ease-out forwards; }
@@ -138,7 +166,9 @@ button { font: inherit; color: inherit; }
 .pill { display: inline-block; font-size: 9.5px; font-weight: 600; letter-spacing: 0.06em; border-radius: 4px; padding: 1px 5px; line-height: 1.4; }
 .pill-pci { background: var(--pci); color: #fff; }
 .pill-culprit { background: var(--accent); color: var(--accent-ink); }
+.pill-failing { background: var(--pci); color: #fff; }
 .tile-card .pill { position: absolute; top: -8px; right: -12px; }
+.tile-card .pill-failing { top: auto; bottom: -8px; left: -12px; right: auto; }  /* clear of the top arrow point */
 .tile.is-culprit .tile-card .pill-culprit { background: var(--text); color: var(--bg); }
 
 /* --- edges ----------------------------------------------------------------------------------- */
@@ -215,17 +245,24 @@ button { font: inherit; color: inherit; }
 
 /* --- small screens ------------------------------------------------------------------------------ */
 @media (max-width: 900px) {
-  .app { grid-template-rows: auto auto auto; height: auto; min-height: 100%; }
+  .app { grid-template-rows: auto auto auto auto; height: auto; min-height: 100%; }
+  .incident-strip { flex-wrap: wrap; }
+  .incident-text { white-space: normal; flex: 1 1 100%; order: 3; }
+  .incident-time { order: 4; }
+  .incident-actions { margin-left: 0; }
   .topbar { height: 48px; }
   .brand-sub, .topbar-meta { display: none; }
   .subbar { flex-wrap: wrap; padding: 8px 16px; }
   .crumbs { flex: 1 1 100%; }
+  .actions { gap: 4px; }
+  .actions .btn:not(.btn-icon) { padding: 0 10px; }
   .main { grid-template-columns: 1fr; }
   .canvas { height: 62vh; }
   .sidebar { border-left: 0; border-top: 1px solid var(--layer-2); }
-  .legend { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .tile.is-failing .tile-card { animation: none; box-shadow: 0 0 0 4px rgba(250, 77, 86, 0.45); }
+  .tile.is-failing .tile-card::before { animation: none; display: none; }
   .ripple { animation: none; display: none; }
   .tile, .tile-card, .react-flow__edge { transition: none; }
   .react-flow__edge.animated path { animation: none; }

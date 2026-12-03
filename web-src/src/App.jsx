@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Background, ControlButton, Controls, MarkerType, ReactFlow, useReactFlow } from "@xyflow/react";
+import { Background, ControlButton, Controls, MarkerType, ReactFlow, useReactFlow, useUpdateNodeInternals } from "@xyflow/react";
 import {
-  Activity, ChevronRight, CornerDownRight, EyeOff, Info, LayoutGrid, PanelRightClose, PanelRightOpen, Play, RotateCcw,
-  Search, ShieldAlert,
+  Activity, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronRight, CornerDownRight, EyeOff, Info, LayoutGrid, PanelRightClose, PanelRightOpen, Play, RotateCcw,
+  Search, ShieldAlert, TriangleAlert, X,
 } from "lucide-react";
 
 import TileNode from "./TileNode.jsx";
 import { iconFor } from "./icons.js";
-import { layout } from "./layout.js";
+import { DEFAULT_DIRECTION, DIRECTIONS, isDirection, layout } from "./layout.js";
 import {
   DASHED_RELS, DEFAULT_GROUPS, GROUP_LABEL, GROUP_ORDER, explorePreset, presetFromHash,
 } from "./data.js";
@@ -24,6 +24,8 @@ const FOCUS_PADDING = { top: BANNER_CLEARANCE, x: "10%", bottom: "8%" };
 const KIND_ICON = { blast_radius: Activity, root_cause: Search, pci_scope: ShieldAlert };
 const TABS = [["ask", "Ask"], ["nodes", "Nodes"], ["answer", "Answer"], ["details", "Details"]];
 const PANEL_KEY = "tremlo.panelOpen";
+const LAYOUT_KEY = "tremlo.layout";
+const DIRECTION_ICON = { TB: ArrowDown, LR: ArrowRight, BT: ArrowUp, RL: ArrowLeft };
 
 // Remember whether the panel was hidden, per browser. Storage can be unavailable (private windows,
 // some file:// setups), so every access is guarded and the default is "open".
@@ -33,9 +35,20 @@ function readPanelPref() {
 function savePanelPref(open) {
   try { window.localStorage.setItem(PANEL_KEY, String(open)); } catch { /* not available: fine */ }
 }
+// The layout direction, remembered the same way. Default: top to bottom.
+function readLayoutPref() {
+  try {
+    const stored = window.localStorage.getItem(LAYOUT_KEY);
+    return isDirection(stored) ? stored : DEFAULT_DIRECTION;
+  } catch { return DEFAULT_DIRECTION; }
+}
+function saveLayoutPref(direction) {
+  try { window.localStorage.setItem(LAYOUT_KEY, direction); } catch { /* not available: fine */ }
+}
 
 export default function App({ data }) {
   const flow = useReactFlow();
+  const updateNodeInternals = useUpdateNodeInternals();
   const nodeById = useMemo(() => new Map(data.nodes.map((n) => [n.data.id, n.data])), [data]);
   const allEdges = useMemo(() => data.edges.map((e) => e.data), [data]);
   const groups = useMemo(() => GROUP_ORDER.filter((g) => data.nodes.some((n) => n.data.group === g)), [data]);
@@ -51,6 +64,11 @@ export default function App({ data }) {
   const [tab, setTab] = useState("ask");
   const [query, setQuery] = useState("");
   const [panelOpen, setPanelOpen] = useState(readPanelPref);
+  const [incidentHidden, setIncidentHidden] = useState(false);
+  const [direction, setDirection] = useState(readLayoutPref);
+  // The recorded incident (see sample-infra/CONVENTIONS.md): drives the red strip and the FAILING badge.
+  const incident = data.meta && data.meta.incident && data.meta.incident.at ? data.meta.incident : null;
+  const failingId = incident && incident.node && nodeById.has(incident.node) ? incident.node : null;
   const [fit, setFit] = useState({ ids: null, tick: 0 });
   const [moved, setMoved] = useState({}); // tiles the user dragged: id -> position (kept until re-arranged)
   const token = useRef(0); // cancels an animation in progress
@@ -69,7 +87,7 @@ export default function App({ data }) {
   );
   const visibleKey = visibleIds.join("|");
   const visible = useMemo(() => new Set(visibleIds), [visibleKey]); // eslint-disable-line react-hooks/exhaustive-deps
-  const positions = useMemo(() => layout(visibleIds, allEdges), [visibleKey, allEdges]); // eslint-disable-line react-hooks/exhaustive-deps
+  const positions = useMemo(() => layout(visibleIds, allEdges, direction), [visibleKey, allEdges, direction]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const nodes = useMemo(() => visibleIds.map((id) => {
     const litAt = light.nodes.get(id);
@@ -77,11 +95,11 @@ export default function App({ data }) {
       id, type: "tile", position: moved[id] || positions[id],
       measured: measured.current[id], dragging: dragging.current.has(id),
       data: {
-        node: nodeById.get(id), lit: litAt != null, litAt,
-        faded: dim && litAt == null, culprit: culprit === id, selected: selected === id,
+        node: nodeById.get(id), direction, lit: litAt != null, litAt,
+        faded: dim && litAt == null, culprit: culprit === id, selected: selected === id, failing: failingId === id,
       },
     };
-  }), [visibleIds, positions, moved, nodeById, light, dim, culprit, selected]);
+  }), [visibleIds, positions, moved, nodeById, direction, light, dim, culprit, selected, failingId]);
 
   // Dragging: React Flow reports each move; remember it so the tile stays where it was dropped,
   // even when questions are asked or groups are shown and hidden.
@@ -98,6 +116,16 @@ export default function App({ data }) {
     }
     if (Object.keys(updates).length || dragEnded) setMoved((prev) => ({ ...prev, ...updates }));
   }, []);
+
+  // A new direction lays everything out again: dragged positions no longer fit, so drop them, move the
+  // arrow points to the new sides (React Flow must re-measure them) and fit the graph again.
+  const chooseDirection = useCallback((next) => {
+    setDirection(next);
+    saveLayoutPref(next);
+    setMoved({});
+    setFit((prev) => ({ ids: prev.ids, tick: Date.now() }));
+  }, []);
+  useEffect(() => { updateNodeInternals(visibleIds); }, [direction]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const rearrange = useCallback(() => {
     setMoved({});
@@ -194,6 +222,12 @@ export default function App({ data }) {
     setFit({ ids: answer.nodes, tick: Date.now() });
   }
 
+  // "Find the cause" on the incident strip: the root cause of the failing service.
+  const causePreset = failingId
+    ? data.presets.find((p) => p.id === `why:${failingId}`) || explorePreset(data, "why", failingId)
+    : null;
+  const causeShown = Boolean(active && causePreset && active.id === causePreset.id);
+
   function toggleGroup(group) {
     setEnabled((prev) => {
       const next = new Set(prev);
@@ -229,7 +263,7 @@ export default function App({ data }) {
           <span className="brand-name">Tremlo</span>
           <span className="brand-sub">See the tremor before you ship</span>
         </div>
-        <div className="topbar-meta">Read from a Relate store{meta.incident_at ? ` · incident ${meta.incident_at.replace("T", " ").replace("Z", " UTC")}` : ""}</div>
+        <div className="topbar-meta">Read from a Relate store</div>
       </header>
 
       <div className="subbar">
@@ -238,6 +272,19 @@ export default function App({ data }) {
           <span className="tag">{nodeTotal} nodes · {edgeTotal} edges</span>
         </nav>
         <div className="actions">
+          <div className="layout-picker" role="radiogroup" aria-label="Layout direction">
+            {DIRECTIONS.map((d) => {
+              const Icon = DIRECTION_ICON[d.id];
+              return (
+                <button
+                  key={d.id} role="radio" aria-checked={direction === d.id} title={`Layout: ${d.label.toLowerCase()}`}
+                  aria-label={d.label} onClick={() => chooseDirection(d.id)}
+                >
+                  <Icon size={15} />
+                </button>
+              );
+            })}
+          </div>
           <button className="btn" onClick={() => active && runPreset(active)} disabled={!active}><Play size={15} />Replay</button>
           <button className="btn" onClick={reset}><RotateCcw size={15} />Reset</button>
           <button
@@ -249,6 +296,25 @@ export default function App({ data }) {
           </button>
         </div>
       </div>
+
+      {incident && !incidentHidden && (
+        <div className="incident-strip" role="status">
+          <TriangleAlert size={16} aria-hidden="true" className="incident-icon" />
+          <span className="incident-label">Incident</span>
+          <span className="incident-text">{incident.summary || "An incident was recorded."}</span>
+          <span className="incident-time">since {incident.at.replace("T", " ").replace(":00Z", " UTC")}</span>
+          <span className="incident-actions">
+            {causePreset && (
+              <button className="btn btn-danger" onClick={() => runPreset(causePreset)} disabled={causeShown}>
+                {causeShown ? "Showing the likely cause" : "Find the cause"}
+              </button>
+            )}
+            <button className="icon-btn" onClick={() => setIncidentHidden(true)} title="Hide the incident strip" aria-label="Hide the incident strip">
+              <X size={16} />
+            </button>
+          </span>
+        </div>
+      )}
 
       <div className={panelOpen ? "main" : "main panel-closed"}>
         <section className="canvas" aria-label="Infrastructure graph">
@@ -281,7 +347,6 @@ export default function App({ data }) {
             </Controls>
           </ReactFlow>
           </div>
-          <Legend />
         </section>
 
         {panelOpen && (
@@ -486,17 +551,6 @@ function Connections({ title, edges, pick, arrow, onSelect }) {
         ))}
       </ul>
     </details>
-  );
-}
-
-function Legend() {
-  return (
-    <div className="legend" aria-hidden="true">
-      <span><i className="lg-line" /> depends on / reads / writes</span>
-      <span><i className="lg-dash" /> changes, deploys</span>
-      <span><i className="lg-lit" /> the tremor</span>
-      <span><span className="pill pill-pci">PCI</span> card data</span>
-    </div>
   );
 }
 

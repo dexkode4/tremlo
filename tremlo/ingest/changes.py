@@ -25,6 +25,7 @@ def parse_changes(path: Path, root: Path) -> tuple[list[NodeSpec], list[EdgeSpec
                 description=data.get("incident", "Planted incident."),
                 source=source,
                 at=data["incident_at"],
+                node=data.get("incident_node"),  # the failing service, if known
             )
         )
     for change in data["changes"]:
