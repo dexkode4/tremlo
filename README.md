@@ -155,6 +155,7 @@ changes and deploys.
 - **Layout:** the arrow buttons in the toolbar choose which way the graph reads: top to bottom (the default), left to right, bottom to top or right to left. The browser remembers your choice. Changing it lays the graph out again and puts dragged tiles back.
 - **Arrange:** drag any tile to move it; your arrangement stays while you ask questions. The grid button in the zoom controls (bottom left), or **Reset**, puts every tile back.
 - **Details tab:** click any node, on the graph or in the list, for its properties and connections. Services, data stores and resources also get two buttons, **Check tremor** (what could be affected if it changes) and **Why is this failing?**, which play the same animation for that node.
+- **Light or dark:** the page follows your system setting. The moon/sun button in the top right switches it, and the browser remembers your choice.
 - **Links:** link straight to a question or a node, for example `web/index.html#why:checkout`, `#blast:payments-db`, `#pci` or `#node:payments`.
 
 The page doesn't query the database. `tremlo export` runs the same Relate queries as the commands above and

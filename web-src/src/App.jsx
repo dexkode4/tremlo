@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Background, ControlButton, Controls, MarkerType, ReactFlow, useReactFlow, useUpdateNodeInternals } from "@xyflow/react";
 import {
-  Activity, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronRight, CornerDownRight, EyeOff, Info, LayoutGrid, PanelRightClose, PanelRightOpen, Play, RotateCcw,
+  Activity, ArrowDown, Moon, Sun, ArrowLeft, ArrowRight, ArrowUp, ChevronRight, CornerDownRight, EyeOff, Info, LayoutGrid, PanelRightClose, PanelRightOpen, Play, RotateCcw,
   Search, ShieldAlert, TriangleAlert, X,
 } from "lucide-react";
 
@@ -25,6 +25,7 @@ const KIND_ICON = { blast_radius: Activity, root_cause: Search, pci_scope: Shiel
 const TABS = [["ask", "Ask"], ["nodes", "Nodes"], ["answer", "Answer"], ["details", "Details"]];
 const PANEL_KEY = "tremlo.panelOpen";
 const LAYOUT_KEY = "tremlo.layout";
+const THEME_KEY = "tremlo.theme";
 const DIRECTION_ICON = { TB: ArrowDown, LR: ArrowRight, BT: ArrowUp, RL: ArrowLeft };
 
 // Remember whether the panel was hidden, per browser. Storage can be unavailable (private windows,
@@ -44,6 +45,17 @@ function readLayoutPref() {
 }
 function saveLayoutPref(direction) {
   try { window.localStorage.setItem(LAYOUT_KEY, direction); } catch { /* not available: fine */ }
+}
+// Light or dark. Until the toggle is used, the page follows the system setting (and keeps following it).
+const darkQuery = () => window.matchMedia("(prefers-color-scheme: dark)");
+function readThemePref() {
+  try {
+    const stored = window.localStorage.getItem(THEME_KEY);
+    return stored === "light" || stored === "dark" ? stored : null;
+  } catch { return null; }
+}
+function saveThemePref(theme) {
+  try { window.localStorage.setItem(THEME_KEY, theme); } catch { /* not available: fine */ }
 }
 
 export default function App({ data }) {
@@ -66,6 +78,7 @@ export default function App({ data }) {
   const [panelOpen, setPanelOpen] = useState(readPanelPref);
   const [incidentHidden, setIncidentHidden] = useState(false);
   const [direction, setDirection] = useState(readLayoutPref);
+  const [theme, setTheme] = useState(() => readThemePref() || (darkQuery().matches ? "dark" : "light"));
   // The recorded incident (see sample-infra/CONVENTIONS.md): drives the red strip and the FAILING badge.
   const incident = data.meta && data.meta.incident && data.meta.incident.at ? data.meta.incident : null;
   const failingId = incident && incident.node && nodeById.has(incident.node) ? incident.node : null;
@@ -126,6 +139,23 @@ export default function App({ data }) {
     setFit((prev) => ({ ids: prev.ids, tick: Date.now() }));
   }, []);
   useEffect(() => { updateNodeInternals(visibleIds); }, [direction]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The toggle picks a theme and remembers it; data-theme on <html> switches the colour tokens.
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => {
+      const next = prev === "dark" ? "light" : "dark";
+      saveThemePref(next);
+      return next;
+    });
+  }, []);
+  useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
+  useEffect(() => {
+    // No choice made yet: follow the system if it changes while the page is open.
+    const query = darkQuery();
+    const follow = (e) => { if (!readThemePref()) setTheme(e.matches ? "dark" : "light"); };
+    query.addEventListener("change", follow);
+    return () => query.removeEventListener("change", follow);
+  }, []);
 
   const rearrange = useCallback(() => {
     setMoved({});
@@ -261,9 +291,16 @@ export default function App({ data }) {
         <div className="brand">
           <Logo />
           <span className="brand-name">Tremlo</span>
-          <span className="brand-sub">See the tremor before you ship</span>
+          {/* Hidden for now: <span className="brand-sub">See the tremor before you ship</span> */}
         </div>
-        <div className="topbar-meta">Read from a Relate store</div>
+        <div className="topbar-right">
+          <button
+            className="icon-btn" onClick={toggleTheme} role="switch" aria-checked={theme === "dark"}
+            aria-label="Dark mode" title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+          >
+            {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+          </button>
+        </div>
       </header>
 
       <div className="subbar">
@@ -334,7 +371,7 @@ export default function App({ data }) {
             onPaneClick={() => setSelected(null)}
             nodesDraggable nodeDragThreshold={4}
             nodesConnectable={false} edgesFocusable={false}
-            minZoom={0.15} maxZoom={2.5} colorMode="system"
+            minZoom={0.15} maxZoom={2.5} colorMode={theme}
           >
             <Background variant="dots" gap={20} size={1.3} color="var(--grid)" />
             <Controls position="bottom-left" showInteractive={false}>

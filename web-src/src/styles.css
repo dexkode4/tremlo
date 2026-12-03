@@ -32,8 +32,10 @@
   --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
+/* Light theme: follows the system unless the toggle chose a theme (data-theme on <html>, set before
+   the page draws so there is no flash; see index.html). */
 @media (prefers-color-scheme: light) {
-  :root {
+  :root:not([data-theme="dark"]) {
     color-scheme: light;
     --bg: #ffffff; --layer: #f4f4f4; --layer-hover: #e8e8e8; --layer-2: #e0e0e0;
     --text: #161616; --text-2: #525252; --text-3: #6f6f6f;
@@ -43,6 +45,16 @@
     --glass-tint: rgba(255, 255, 255, 0.55); --glass-edge: rgba(0, 0, 0, 0.08); --glass-highlight: rgba(255, 255, 255, 0.9);
     --c-Service: #0072c3; --c-DataStore: #8a3ffc; --c-Resource: #b28600; --c-Pipeline: #198038; --c-Change: #da1e28; --c-Control: #0f62fe;
   }
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #ffffff; --layer: #f4f4f4; --layer-hover: #e8e8e8; --layer-2: #e0e0e0;
+  --text: #161616; --text-2: #525252; --text-3: #6f6f6f;
+  --accent: #eb6200; --accent-soft: rgba(235, 98, 0, 0.12); --accent-ink: #ffffff;
+  --focus: #0f62fe; --link: #0f62fe; --pci: #da1e28;
+  --canvas: #f4f4f4; --grid: #c6c6c6; --tile: #ffffff; --tile-border: #c6c6c6; --edge: #8d8d8d;
+  --glass-tint: rgba(255, 255, 255, 0.55); --glass-edge: rgba(0, 0, 0, 0.08); --glass-highlight: rgba(255, 255, 255, 0.9);
+  --c-Service: #0072c3; --c-DataStore: #8a3ffc; --c-Resource: #b28600; --c-Pipeline: #198038; --c-Change: #da1e28; --c-Control: #0f62fe;
 }
 
 * { box-sizing: border-box; }
@@ -63,7 +75,7 @@ button { font: inherit; color: inherit; }
 .brand { display: flex; align-items: center; gap: 10px; }
 .brand-name { font-weight: 600; font-size: 16px; letter-spacing: 0.1px; }
 .brand-sub { color: var(--text-3); font-size: 12px; }
-.topbar-meta { color: var(--text-3); font-size: 12px; }
+.topbar-right { display: flex; align-items: center; gap: 12px; }
 .subbar { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px; border-bottom: 1px solid var(--layer-2); }
 .crumbs { display: flex; align-items: center; gap: 8px; min-width: 0; white-space: nowrap; overflow: hidden; color: var(--text-2); font-size: 14px; }
 .crumbs strong { color: var(--text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
@@ -251,7 +263,7 @@ button { font: inherit; color: inherit; }
   .incident-time { order: 4; }
   .incident-actions { margin-left: 0; }
   .topbar { height: 48px; }
-  .brand-sub, .topbar-meta { display: none; }
+  .brand-sub { display: none; }
   .subbar { flex-wrap: wrap; padding: 8px 16px; }
   .crumbs { flex: 1 1 100%; }
   .actions { gap: 4px; }
