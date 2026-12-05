@@ -4,6 +4,10 @@ See the tremor before you ship. Tremlo loads your Terraform, Kubernetes and CI/C
 [Relate](https://relatedb.ai) graph file and answers three questions with the exact dependency path as
 evidence: **what could be affected if I change this, which change caused this outage, and what is in PCI scope.**
 
+**The graph is persisted and committed:** [`data/tremlo.rl`](data/tremlo.rl) (about 76 KB) is the Relate store every
+answer comes from. Open it read-only with `tremlo stats`, Python or the `relate` CLI; see
+[Where the data lives](#where-the-data-lives).
+
 ![Tremlo's browser view during the planted incident (red incident strip, checkout marked FAILING) answering "Why is checkout failing?": the change chg-0412 to the sg-payments firewall is highlighted, with the path checkout → payments → sg-payments ← chg-0412 and the Cypher query that found it](docs/img/web-view.png)
 
 ```text
@@ -322,8 +326,8 @@ need logins, tenant isolation and trust in uploaded infrastructure data. It is d
 
 - **Building Tremlo:** the code, tests, sample data, task breakdown and this README were written with
   **Claude Code** (Anthropic's coding agent), using the models **Claude Opus 5.5** and **Claude Sonnet 5.5**.
-  The project owner set the design in [DESIGN.md](DESIGN.md), directed the work milestone by milestone, and
-  reviewed and tested the results.
+  The project owner set the direction and requirements, shaped the design in [DESIGN.md](DESIGN.md) together
+  with Claude Code, directed the work milestone by milestone, and reviewed and tested the results. No other AI tools were used to build it.
 - **At runtime, only `tremlo ask` uses an LLM, and it is optional.** Every other command, the browser view and
   MCP are deterministic graph queries with no model involved.
   - **Providers:** **Anthropic** (default model `claude-opus-5-5`) or **OpenAI** (default model `gpt-6.2-sol`), chosen with `LLM_PROVIDER`.

@@ -123,6 +123,12 @@ button { font: inherit; color: inherit; }
 }
 .banner-title { font-size: 16px; font-weight: 600; }
 .banner-sub { color: var(--text-3); font-size: 12px; margin-top: 2px; }
+.legend { position: absolute; z-index: 5; right: 12px; bottom: 26px; display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: flex-end;
+  max-width: 70%; color: var(--text-3); font-size: 11px; pointer-events: none; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { display: inline-block; width: 22px; height: 0; border-top: 2px solid var(--edge); }
+.legend .lg-dash { border-top-style: dashed; }
+.legend .lg-lit { border-top-color: var(--accent); border-top-width: 3px; }
 
 /* --- tiles (n8n style) ------------------------------------------------------------------------- */
 .tile { width: 132px; display: flex; flex-direction: column; align-items: center; text-align: center; cursor: grab; transition: opacity 0.3s; }
@@ -270,6 +276,7 @@ button { font: inherit; color: inherit; }
   .actions .btn:not(.btn-icon) { padding: 0 10px; }
   .main { grid-template-columns: 1fr; }
   .canvas { height: 62vh; }
+  .legend { display: none; }
   .sidebar { border-left: 0; border-top: 1px solid var(--layer-2); }
 }
 @media (prefers-reduced-motion: reduce) {

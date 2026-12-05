@@ -409,9 +409,9 @@ Deadline: **Thu Dec 11, 6:00 PM PST**. Aim to submit by **Dec 11 noon PST**. "Yo
   1. In an empty folder: `git clone https://github.com/dexkode4/tremlo.git && cd tremlo`, then `make install` and `make demo`, timed, with no API key set.
   2. Check `data/tremlo.rl` and `web/index.html` arrived, and `make test` passes.
   Done when: the first result appears in under 2 minutes, following the README only.
-- [ ] **S6 · You · Confirm two wordings.** *(target Dec 4)*
+- [x] **S6 · You · Confirm two wordings.** *(target Dec 4)*
   1. **LICENSE**: is "Copyright (c) 2026 Kabir" the right name, and MIT the licence you want? *(confirmed Dec 3: Kabir, MIT)*
-  2. **README → AI usage**: is the description of your role and of the AI tools accurate? The hackathon requires this disclosure.
+  2. **README → AI usage**: is the description of your role and of the AI tools accurate? The hackathon requires this disclosure. *(confirmed Dec 3: no other AI tools; role reworded to say DESIGN.md was shaped together with Claude Code)*
   Done when: you've said "OK" or given the corrections, and they're committed.
 - [x] **S7 · Claude · Update the demo script** in DESIGN.md §14 for the current product: "Check tremor" wording, top-to-bottom graph, collapsible panel, `#why:checkout` links, `tremlo ask` with OpenAI. *(done Dec 3: [docs/demo-script.md](docs/demo-script.md))*
   Done when: the script has exact commands, the browser link to open, and timings that add up to 2:00 or less.

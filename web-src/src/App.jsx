@@ -384,6 +384,7 @@ export default function App({ data }) {
             </Controls>
           </ReactFlow>
           </div>
+          <Legend />
         </section>
 
         {panelOpen && (
@@ -588,6 +589,17 @@ function Connections({ title, edges, pick, arrow, onSelect }) {
         ))}
       </ul>
     </details>
+  );
+}
+
+function Legend() {
+  return (
+    <div className="legend" aria-hidden="true">
+      <span><i className="lg-line" /> depends on / reads / writes</span>
+      <span><i className="lg-dash" /> changes, deploys</span>
+      <span><i className="lg-lit" /> the tremor</span>
+      <span><span className="pill pill-pci">PCI</span> card data</span>
+    </div>
   );
 }
 
