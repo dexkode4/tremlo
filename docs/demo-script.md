@@ -42,7 +42,7 @@ than one perfect take. `tremlo ask` takes a few seconds to answer, so speed that
 **On screen:** the red incident strip under the title ("checkout returns 502s: it can no longer reach
 payments, since 2026-11-30 16:00 UTC"), and the whole graph, top to bottom: storefront, checkout and the
 other services at the top, databases and IAM roles in the middle, firewalls and subnets below, the VPC at the
-bottom. `checkout` has a pulsing red FAILING badge.
+bottom. `checkout` has a pulsing red FAILING badge. A small legend in the bottom right explains the lines.
 
 **Do:** nothing. Optionally point the cursor at the FAILING badge on `checkout`.
 
@@ -123,6 +123,9 @@ https://github.com/dexkode4/tremlo.
   - Say "could be affected" for the tremor check, not "will break".
   - Root-cause scores are a ranking, not proof. The script says "top suspect".
   - The infrastructure is sample data with a planted incident, which the README says too.
+- **Optional line, if you have time** (scene 6, before "Clone it"): "It also reads real Terraform state: I
+  ran it on a live AWS deployment." True as of Dec 5 (README, *Tested on real Terraform state*). Only for
+  Terraform: Kubernetes ingest still relies on Tremlo's own annotations, so don't say "real Kubernetes".
 - **If you run long, cut these first:**
   - the second click in scene 3 (the tremor check)
   - then scene 4

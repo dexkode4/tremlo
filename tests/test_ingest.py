@@ -171,3 +171,93 @@ def test_failed_transaction_rolls_back(tmp_path):
         assert graph.stats(conn)["nodes"] == {}
     finally:
         conn.close()
+
+
+
+# Real `terraform show -json` output, shaped like a small AWS test deployment: references hold
+# cloud ids, `depends_on` holds addresses, tags can be null, and names repeat across types.
+def _res(address, values, depends_on=None, mode="managed"):
+    rtype, name = address.split(".")[-2:]
+    res = {"address": address, "mode": mode, "type": rtype, "name": name,
+           "provider_name": "registry.terraform.io/hashicorp/aws", "values": values}
+    if depends_on is not None:
+        res["depends_on"] = depends_on
+    return res
+
+
+REAL_STATE = {"values": {"root_module": {
+    "resources": [
+        _res("aws_vpc.main", {"id": "vpc-0a9f", "arn": "arn:aws:ec2:eu-west-1:1:vpc/vpc-0a9f",
+                              "tags": {"Name": "test"}}),
+        _res("aws_subnet.private_a", {"id": "subnet-01", "vpc_id": "vpc-0a9f", "tags": None},
+             ["aws_vpc.main"]),
+        _res("aws_security_group.app", {"id": "sg-0914", "vpc_id": "vpc-0a9f", "tags": None,
+                                        "ingress": []}, ["aws_vpc.main"]),
+        _res("aws_security_group.db", {"id": "sg-0c7c", "vpc_id": "vpc-0a9f", "tags": None, "ingress": [
+            {"from_port": 5432, "protocol": "tcp", "cidr_blocks": [], "security_groups": ["sg-0914"]}]},
+             ["aws_security_group.app", "aws_vpc.main"]),
+        _res("aws_iam_role.app", {"id": "test-app", "arn": "arn:aws:iam::1:role/test-app", "tags": None}),
+        _res("data.aws_caller_identity.me", {"account_id": "1"}, mode="data"),
+    ],
+    "child_modules": [{"address": "module.cache", "resources": [
+        _res("module.cache.aws_elasticache_cluster.redis",
+             {"id": "redis-1", "security_group_ids": ["sg-0914"], "tags": None},
+             ["aws_security_group.app"]),
+    ]}],
+}}}
+
+
+@pytest.fixture
+def real_state(tmp_path):
+    import json
+    from pathlib import Path
+
+    from tremlo.ingest.terraform import parse_terraform
+
+    path = Path(tmp_path) / "terraform.tfstate.json"
+    path.write_text(json.dumps(REAL_STATE))
+    nodes, edges, _ = parse_terraform(path, Path(tmp_path))
+    return {n.id: n for n in nodes}, {(e.src, e.dst) for e in edges}
+
+
+def test_real_state_names_that_repeat_use_the_address(real_state):
+    nodes, _ = real_state
+    assert set(nodes) == {"main", "private_a", "aws_security_group.app", "db", "aws_iam_role.app", "redis"}
+
+
+def test_real_state_skips_data_sources(real_state):
+    nodes, _ = real_state
+    assert not any("caller_identity" in node_id for node_id in nodes)
+
+
+def test_real_state_cloud_ids_and_addresses_become_edges(real_state):
+    _, edges = real_state
+    assert edges == {
+        ("private_a", "main"),
+        ("aws_security_group.app", "main"),
+        ("db", "main"),
+        ("db", "aws_security_group.app"),
+        ("redis", "aws_security_group.app"),
+    }
+
+
+def test_real_state_ingress_names_the_source_firewall(real_state):
+    nodes, _ = real_state
+    assert "Allows tcp 5432 from aws_security_group.app." in nodes["db"].props["description"]
+
+
+def test_ambiguous_reference_is_left_unresolved(tmp_path):
+    import json
+    from pathlib import Path
+
+    from tremlo.ingest.terraform import parse_terraform
+
+    state = {"values": {"root_module": {"resources": [
+        _res("aws_vpc.a", {"id": "shared"}),
+        _res("aws_vpc.b", {"id": "shared"}),
+        _res("aws_subnet.s", {"id": "subnet-1", "vpc_id": "shared"}),
+    ]}}}
+    path = Path(tmp_path) / "terraform.tfstate.json"
+    path.write_text(json.dumps(state))
+    _, edges, _ = parse_terraform(path, Path(tmp_path))
+    assert [(e.src, e.dst) for e in edges] == [("s", "shared")]

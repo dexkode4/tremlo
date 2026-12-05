@@ -3,14 +3,16 @@
 How the sample files encode relationships. The ingesters (`tremlo/ingest/`) rely on these rules.
 
 ## IDs
-- Terraform: a node's `id` is the resource's `name` (for example `sg-payments`, `payments-db`). In this sample the Terraform `id` also equals the name, which a real state file would not do.
+- Terraform: a node's `id` is the resource's `name` (for example `sg-payments`, `payments-db`). When two resources share a name (an IAM role and a security group both called `app`), each of them uses its full Terraform address instead (`aws_security_group.app`). In this sample the Terraform `id` also equals the name; a real state file holds cloud ids, which are resolved as described below.
 - Kubernetes: a node's `id` is the Deployment `metadata.name` (`checkout`).
 - Pipelines: the workflow file name without extension (`deploy-checkout`).
 - Changes: the `id` field in `changes.json` (`chg-0412`).
 
 ## Terraform (`terraform/terraform.tfstate.json`)
-- Shape follows `terraform show -json`: `values.root_module.resources[]`, each with `type`, `name`, `values` and optional `depends_on` (a list of resource names).
-- References are top-level `values` keys holding resource names: `vpc_id`, `subnet_id`, `subnet_ids`, `subnets`, `security_groups`, `vpc_security_group_ids`, `security_group_ids`. Each becomes a `DEPENDS_ON` edge.
+- Shape follows `terraform show -json`: `values.root_module.resources[]` (and `child_modules[]`, read recursively), each with `type`, `name`, `values` and optional `depends_on`. Data sources (`mode: "data"`) are skipped.
+- References are top-level `values` keys: `vpc_id`, `subnet_id`, `subnet_ids`, `subnets`, `security_groups`, `vpc_security_group_ids`, `security_group_ids`, plus `depends_on`. Each becomes a `DEPENDS_ON` edge.
+- A reference may name a resource by its name (as this sample does), its cloud id (`values.id`, e.g. `vpc-0a9f…`), its ARN or its Terraform address (`aws_vpc.main`, which is what real `depends_on` holds). A reference that matches nothing in the state, or matches two resources, is skipped with a warning.
+- `values.tags` may be `null` (real state writes that for untagged resources).
 - `aws_db_instance` and `aws_elasticache_cluster` are DataStores. Their `values.address` is the endpoint hostname, and `values.tags.classification` is `pci`, `pii` or `internal`.
 - `aws_s3_bucket` stays a Resource. Its `values.bucket_domain_name` is its endpoint.
 

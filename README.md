@@ -48,7 +48,7 @@ that is closer in the graph, make the root-cause ranking earn its answer.
 
 This is a hackathon build, so some things are deliberately simple:
 
-- **The data:** the sample infrastructure is synthetic (35 nodes). The ingesters read the shapes used in [sample-infra/](sample-infra/), and the rules are written down in [sample-infra/CONVENTIONS.md](sample-infra/CONVENTIONS.md).
+- **The data:** the sample infrastructure is synthetic (35 nodes). The ingesters read the shapes used in [sample-infra/](sample-infra/), and the rules are written down in [sample-infra/CONVENTIONS.md](sample-infra/CONVENTIONS.md). The Terraform ingester also reads real `terraform show -json` output; see [Tested on real Terraform state](#tested-on-real-terraform-state).
 - **Kubernetes links:** security-group, IAM-role and read/write links come from `tremlo.io/*` annotations on the Deployments. Real manifests don't carry these.
 - **Changes:** they come from `changes.json`, not from live git or CI history.
 - **Incident time:** it's fixed at `2026-11-30T16:00:00Z` and stored in the graph, so `tremlo why` gives the same answer every run. Use `--at` and `--window` to ask about other times.
@@ -132,12 +132,12 @@ To use plain `tremlo` instead of `.venv/bin/tremlo`, activate the virtual enviro
 | `tremlo find "payments firewall"` | Search nodes by plain text. |
 | `tremlo stats` | Node and edge counts in the store. |
 | `tremlo ingest sample-infra/ --reset` | Rebuild the store from the files (safe to re-run without `--reset`). |
-| `tremlo export` | Write the browser view's data (`web/graph.json`, `web/graph.js`). |
+| `tremlo export` | Write the browser view's data (`web/graph.json`, `web/graph.js`). With `--out <folder>`, it writes there and copies the page in too. |
 | `tremlo ask "..."` | Plain-English questions answered by an LLM through the same queries. Optional, and needs a key (see below). |
 | `tremlo mcp-config` | Print a ready-to-paste MCP config. |
 
 Every node argument takes an exact id (`sg-payments`) or plain text (`"the payments firewall"`). Add `--json`
-to `why`, `blast`, `pci` or `find` for machine-readable output. `make test` runs the test suite (300+ tests), which builds
+to `why`, `blast`, `pci` or `find` for machine-readable output. `make test` runs the test suite (300+ tests). The tests build
 their own temporary stores and never modify `data/tremlo.rl`.
 
 ### Browser view
@@ -151,7 +151,7 @@ inlined), so it needs no server and no internet.
 
 By default the graph reads top to bottom: arrows point to what each thing needs, so services are at the top and the infrastructure they rely on is below them. Every node is a tile with an
 icon for its kind (server, database, firewall, network, key, bucket, change, pipeline); dashed lines are
-changes and deploys.
+changes and deploys. A legend in the bottom right of the graph explains the lines and the PCI badge.
 
 - **Incident strip:** when the store records an incident (`incident` and `incident_node` in `changes.json`), a red strip under the title says what is failing and since when, and the failing service carries a red **FAILING** badge. **Find the cause** runs the root-cause question for it. The × hides the strip.
 - **Ask tab:** pick one of the three questions and watch the "tremor" spread hop by hop. The **Answer** tab lists each result with its path and shows the Cypher that produced it. Click an answer to see just its path.
@@ -281,6 +281,29 @@ from the file on disk, offline.
 | Plain English, browser view, MCP | `tremlo ask`, `web/index.html`, `tremlo mcp-config` | works today |
 | Compliance review | `tremlo pci --db tremlo.rl` | works today |
 
+### Tested on real Terraform state
+
+Beyond the sample, Tremlo was run on the state of a small real AWS deployment (a VPC, two subnets, two
+security groups, an IAM role and an S3 bucket): 7 nodes and 5 dependency edges, no warnings. Real state refers to
+resources by cloud id (`vpc-0a9f…`) and Terraform address (`aws_vpc.main`) rather than by name; Tremlo matches
+all of these, reads child modules, skips data sources, and keeps resources that share a name apart. Kubernetes
+ingest still relies on the `tremlo.io/*` annotations described in [CONVENTIONS.md](sample-infra/CONVENTIONS.md),
+which real manifests don't carry yet.
+
+To try it on your own Terraform, put the four inputs in one folder (the Kubernetes, workflow and change inputs
+can be empty) and build a separate store, so the committed `data/tremlo.rl` is untouched:
+
+```bash
+mkdir -p my-infra/terraform my-infra/k8s my-infra/.github/workflows
+terraform show -json > my-infra/terraform/terraform.tfstate.json   # run where your Terraform lives
+echo '{"changes": []}' > my-infra/changes.json
+tremlo ingest my-infra --db /tmp/mine.rl --reset
+tremlo blast <resource name> --db /tmp/mine.rl
+```
+
+To see it in the browser: `tremlo export --db /tmp/mine.rl --out /tmp/mine-web` writes the data and a copy of
+the page into that folder; open `/tmp/mine-web/index.html`.
+
 **Viewing it without pulling.** Pulling the repo is only needed on the command line. For everyday use, the
 build job can publish the result, so people open a page instead. There are three ways, from least to most work:
 
@@ -305,10 +328,10 @@ need logins, tenant isolation and trust in uploaded infrastructure data. It is d
 
 **What still has to be built for production:**
 
-1. **Importers for real files.** The sample data matches simple rules, but real exports need more:
-   - Terraform's provider ids and modules
-   - `kubectl get … -o yaml` output
+1. **Importers for more real files.** Real Terraform state already works (see above). Still to do:
+   - `kubectl get … -o yaml` output, with links read from the manifests themselves instead of `tremlo.io/*` annotations
    - more Kubernetes kinds and deploy tools
+   - links from Terraform resources to the Kubernetes services that use them, which real state doesn't name
 2. **`tremlo record-change`**, plus reading a `changes/` folder instead of one `changes.json`.
 3. **Ready-made CI templates** for the deploy step, the graph build job and publishing `web/`, plus
    `tremlo init`.

@@ -206,7 +206,7 @@ Dependency shape (key paths for demos):
 
 `tremlo ingest sample-infra/ --db data/tremlo.rl [--reset]`
 
-- **terraform.py** — parse `terraform show -json`-style state: each `resources[]` → `Resource`/`DataStore` node; edges from `depends_on` and attribute references (`vpc_id`, `security_groups`, `subnet_ids`).
+- **terraform.py** — parse `terraform show -json`-style state: each `resources[]` → `Resource`/`DataStore` node; edges from `depends_on` and attribute references (`vpc_id`, `security_groups`, `subnet_ids`), matched by name, cloud id, ARN or Terraform address so real state works too (checked against a small AWS deployment on Dec 5).
 - **kubernetes.py** — parse Deployments/Services: each Deployment → `Service` node; env var values matching other service hostnames or Terraform resource endpoints → `DEPENDS_ON` / `READS_FROM` / `WRITES_TO`; annotations like `tremlo.io/security-group: sg-payments` → `DEPENDS_ON` to Resource. (Annotations are an honest, documented simplification.)
 - **github_actions.py** — each workflow → `Pipeline`; `paths:` filters and deploy targets (e.g. `kubectl set image deployment/checkout`) → `DEPLOYS`.
 - **changes.py** — each change → `Change` + `MODIFIES` (+ `PRODUCED_BY`).

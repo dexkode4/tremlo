@@ -176,6 +176,8 @@ def test_export_command(store_path, tmp_path):
     assert result.exit_code == 0, result.output
     assert "Exported 35 nodes, 80 edges and 4 animations" in result.output
     assert "blast:redis-cache" in (out / "graph.json").read_text()
+    # Exporting somewhere other than web/ copies the page too, so the folder opens on its own.
+    assert (out / "index.html").read_bytes() == (config.WEB_DIR / "index.html").read_bytes()
 
 
 def test_export_command_needs_a_store(tmp_path):

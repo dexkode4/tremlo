@@ -10,6 +10,13 @@ const HANDLES = {
   RL: [Position.Right, Position.Left],
 };
 
+/** Let a long name wrap after `.`, `_`, `-`, `/` or `:` (as in `aws_security_group.app`) instead of
+ *  mid-word. A name that fits on one line is unchanged. */
+function breakable(name) {
+  const parts = String(name).split(/(?<=[._\-/:])/);
+  return parts.flatMap((part, i) => (i ? [<wbr key={i} />, part] : [part]));
+}
+
 /** An n8n-style tile: icon card, name and kind underneath. Arrows arrive on the side facing what
  *  depends on it and leave from the opposite side, following the layout direction. */
 function TileNode({ data }) {
@@ -31,7 +38,7 @@ function TileNode({ data }) {
         {data.culprit ? <span className="pill pill-culprit">CULPRIT</span> : null}
         {data.failing ? <span className="pill pill-failing">FAILING</span> : null}
       </div>
-      <div className="tile-name">{data.node.name}</div>
+      <div className="tile-name">{breakable(data.node.name)}</div>
       <div className="tile-kind">{data.node.kind}</div>
       <Handle type="source" position={outSide} isConnectable={false} />
     </div>

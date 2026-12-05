@@ -2,6 +2,7 @@
 from pathlib import Path
 
 import json
+import shutil
 
 import typer
 from rich.console import Console
@@ -183,42 +184,13 @@ def export(
     )
     for file in files:
         console.print(f"  {file}")
-    console.print("View it: [bold]make web[/bold]  (or open web/index.html directly)")
-
-
-@app.command()
-def serve(
-    port: int = typer.Option(8000, "--port", help="Port on 127.0.0.1."),
-    db: Path = DB_OPTION,
-    export_first: bool = typer.Option(True, "--export/--no-export", help="Refresh web/graph.js from the store first."),
-) -> None:
-    """Serve the browser view on localhost, with plain-English questions (needs an LLM key)."""
-    from tremlo import export as exporter
-    from tremlo import serve as server
-
-    if export_first:
-        with _open_store(db) as conn:
-            exporter.write_graph(conn, config.WEB_DIR)
-    elif not db.exists():
-        console.print(f"[red]error:[/red] no store at {db}. Run: tremlo ingest sample-infra/ --reset")
-        raise typer.Exit(1)
-    status = server.ask_status()
-    try:
-        httpd = server.make_server(server.App(db.resolve(), config.WEB_DIR), port)
-    except OSError as exc:
-        console.print(f"[red]error:[/red] cannot listen on port {port}: {exc.strerror}. Try --port 8001.")
-        raise typer.Exit(1)
-    console.print(f"Tremlo is running at [bold]http://localhost:{port}[/bold]  (Ctrl+C to stop)")
-    if status["available"]:
-        console.print(f"Plain-English questions: on ({status['provider']} · {status['model']}). Each one uses API credit.")
-    else:
-        console.print(f"Plain-English questions: off. {status['reason']}")
-    try:
-        httpd.serve_forever()
-    except KeyboardInterrupt:
-        console.print("\nStopped.")
-    finally:
-        httpd.server_close()
+    if out.resolve() == config.WEB_DIR.resolve():
+        console.print("View it: [bold]make web[/bold]  (or open web/index.html directly)")
+        return
+    page = out / "index.html"
+    shutil.copyfile(config.WEB_DIR / "index.html", page)
+    console.print(f"  {page}  (the page, copied from web/)")
+    console.print(f"View it: open {page}, or serve the folder with [bold]python3 -m http.server[/bold] in it")
 
 
 @app.command("mcp-config")
