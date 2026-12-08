@@ -4,7 +4,9 @@ See the tremor before you ship. Tremlo loads your Terraform, Kubernetes and CI/C
 [Relate](https://relatedb.ai) graph file and answers three questions with the exact dependency path as
 evidence: **what could be affected if I change this, which change caused this outage, and what is in PCI scope.**
 
-▶ **[Watch the 2-minute demo](https://youtu.be/iQSEDcCqchc)**
+▶ **[Watch the 2-minute demo](https://youtu.be/iQSEDcCqchc)** · **[Try the browser view](https://dexkode4.github.io/tremlo/#why:checkout)** (no install;
+it shows the sample graph and the answers exported from it. The CLI, `tremlo ask` and MCP need a clone: see
+[Setup and run](#setup-and-run))
 
 **The graph is persisted and committed:** [`data/tremlo.rl`](data/tremlo.rl) (about 76 KB) is the Relate store every
 answer comes from. Open it read-only with `tremlo stats`, Python or the `relate` CLI; see
@@ -149,7 +151,9 @@ make web          # serves http://localhost:8000 (Ctrl+C to stop)
 ```
 
 Or open `web/index.html` directly in a browser. It is one self-contained file (code, styles and fonts
-inlined), so it needs no server and no internet.
+inlined), so it needs no server and no internet. The same page is published at
+<https://dexkode4.github.io/tremlo/> by [.github/workflows/pages.yml](.github/workflows/pages.yml) on every
+push that changes `web/`.
 
 By default the graph reads top to bottom: arrows point to what each thing needs, so services are at the top and the infrastructure they rely on is below them. Every node is a tile with an
 icon for its kind (server, database, firewall, network, key, bucket, change, pipeline); dashed lines are
