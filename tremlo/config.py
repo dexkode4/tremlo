@@ -49,4 +49,4 @@ WEB_DIR = ROOT / "web"
 
 # Default model per LLM provider. LLM_MODEL in .env overrides the one for the active provider.
 # The OpenAI id comes from OpenAI's published model list and has not been run against a live key here.
-DEFAULT_MODELS = {"anthropic": "claude-opus-5-5", "openai": "gpt-6.2-sol"}
+DEFAULT_MODELS = {"anthropic": "claude-opus-5-5", "openai": "gpt-6-luna"}

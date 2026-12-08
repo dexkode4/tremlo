@@ -327,8 +327,7 @@ Plus a 20-second GIF/screenshot of the web view near the top.
 
 ## 14. Demo video script (≤ 2 min)
 
-The recordable version, with exact commands, clicks, on-screen results and spoken lines, is in
-[docs/demo-script.md](docs/demo-script.md). The outline:
+The final video is at https://youtu.be/iQSEDcCqchc. The outline it was planned from:
 
 1. (0:00–0:12) Hook, in the browser overview: "Checkout is throwing 502s. Something changed. What?"
 2. (0:12–0:38) `tremlo why "checkout 502s"` → `chg-0412` on `sg-payments`, the evidence path and the Cypher.
@@ -385,7 +384,7 @@ The sections above are the plan as written before the build. Where the result di
 - Free-text search drops noise words and HTTP status codes, ranks by how many of the query's words a node matches, and falls back to typo-tolerant matching.
 
 **Interfaces**
-- `tremlo ask` supports two providers, chosen with `LLM_PROVIDER`: Anthropic (default, `claude-opus-5-5`) and OpenAI (`gpt-6.2-sol`) (§11.2). It has no `--json` option.
+- `tremlo ask` supports two providers, chosen with `LLM_PROVIDER`: Anthropic (default, `claude-opus-5-5`) and OpenAI (`gpt-6-luna`) (§11.2). It has no `--json` option.
 - The browser view is built with React Flow (dagre layout, Lucide icons, IBM Plex fonts) instead of Cytoscape.js from a CDN (§11.4), styled after IBM Carbon (panel) and n8n (canvas). Its source is in `web-src/`, and the build inlines everything into one `web/index.html` so it works offline and when opened as a file. `tremlo export` writes `graph.js` alongside `graph.json` for the same reason. CI rebuilds the page and fails if the committed copy is stale.
 - The browser view uses a layered layout, top to bottom by default (left to right, bottom to top and right to left can be chosen in the toolbar), offers blast radius and root cause for every infrastructure node (precomputed by `tremlo export`), and accepts links such as `index.html#why:checkout` and `#node:payments`.
 - Incident mode: `changes.json` can name the failing service (`incident_node`). The browser view then shows a red incident strip with **Find the cause** (runs root cause for that service) and a FAILING badge on its tile.

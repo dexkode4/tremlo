@@ -309,7 +309,7 @@ Goal: verify the real Relate API before writing any project code. Everything lea
 - [x] **M5.21** Manual test: "what's in PCI scope?" *(passed live on 2026-12-02: openai, gpt-6-luna)*
 - [x] **M5.22** Unit test: `run_cypher` guard rejects write clauses.
 - [x] **M5.23** Unit test: no-key path exits cleanly with suggestion.
-- [x] **M5.24** Add OpenAI as a second provider (`LLM_PROVIDER=openai`, `OPENAI_API_KEY`), same tools and loop. *(added after M5; default model `gpt-6.2-sol` is unverified against a live key)*
+- [x] **M5.24** Add OpenAI as a second provider (`LLM_PROVIDER=openai`, `OPENAI_API_KEY`), same tools and loop. *(added after M5; default model `gpt-6-luna`, the model the live tests passed with; switched from `gpt-6.2-sol` on Dec 7)*
 - [x] **M5.25** Run both backends through the real SDK clients against a fake HTTP server. *(`tests/test_sdk_integration.py`)*
 
 **Gate M5:** `tremlo ask` names `chg-0412` with path; graceful no-key fallback.
@@ -413,13 +413,13 @@ Deadline: **Thu Dec 11, 6:00 PM PST**. Aim to submit by **Dec 11 noon PST**. "Yo
   1. **LICENSE**: is "Copyright (c) 2026 Kabir" the right name, and MIT the licence you want? *(confirmed Dec 3: Kabir, MIT)*
   2. **README → AI usage**: is the description of your role and of the AI tools accurate? The hackathon requires this disclosure. *(confirmed Dec 3: no other AI tools; role reworded to say DESIGN.md was shaped together with Claude Code)*
   Done when: you've said "OK" or given the corrections, and they're committed.
-- [x] **S7 · Claude · Update the demo script** in DESIGN.md §14 for the current product: "Check tremor" wording, top-to-bottom graph, collapsible panel, `#why:checkout` links, `tremlo ask` with OpenAI. *(done Dec 3: [docs/demo-script.md](docs/demo-script.md))*
+- [x] **S7 · Claude · Update the demo script** in DESIGN.md §14 for the current product: "Check tremor" wording, top-to-bottom graph, collapsible panel, `#why:checkout` links, `tremlo ask` with OpenAI. *(done Dec 3 as `docs/demo-script.md`; removed Dec 8 once the video was recorded)*
   Done when: the script has exact commands, the browser link to open, and timings that add up to 2:00 or less.
-- [ ] **S8 · You · Record and upload the video** (covers M8.1–M8.9 below and M8.22). *(target Dec 8–9)*
+- [x] **S8 · You · Record and upload the video** (covers M8.1–M8.9 below and M8.22). *(target Dec 8–9)* Done Dec 8: https://youtu.be/iQSEDcCqchc (unlisted or public, plays without sign-in).
   1. Follow the updated script. Use a large terminal font and close unrelated tabs.
   2. Upload to YouTube or Vimeo as **Public** or **Unlisted** (the rules need "publicly viewable"), and check it plays in a private window.
   Done when: you have a link that plays while logged out, and the video is 2:00 or shorter.
-- [ ] **S9 · Claude · Add the video link to the README** (covers M8.13), then commit; you push. *(after S8)*
+- [x] **S9 · Claude · Add the video link to the README** (covers M8.13), then commit; you push. *(after S8)*
   Done when: the link is near the top of the README on GitHub.
 - [ ] **S10 · Claude drafts, you submit · Devpost entry** (covers M8.14–M8.17 and M8.23). *(draft by Dec 9, submit by Dec 11 noon PST)*
   1. Claude: draft the description (use case, what connects to what), how Relate is used, setup steps, capabilities, and the AI tools used.

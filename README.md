@@ -4,6 +4,8 @@ See the tremor before you ship. Tremlo loads your Terraform, Kubernetes and CI/C
 [Relate](https://relatedb.ai) graph file and answers three questions with the exact dependency path as
 evidence: **what could be affected if I change this, which change caused this outage, and what is in PCI scope.**
 
+▶ **[Watch the 2-minute demo](https://youtu.be/iQSEDcCqchc)**
+
 **The graph is persisted and committed:** [`data/tremlo.rl`](data/tremlo.rl) (about 76 KB) is the Relate store every
 answer comes from. Open it read-only with `tremlo stats`, Python or the `relate` CLI; see
 [Where the data lives](#where-the-data-lives).
@@ -187,7 +189,7 @@ question instead.
 |---|---|
 | `LLM_PROVIDER` | `anthropic` (default) or `openai` |
 | `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | your key for the chosen provider |
-| `LLM_MODEL` | optional override. Defaults: `claude-opus-5-5` (Anthropic), `gpt-6.2-sol` (OpenAI) |
+| `LLM_MODEL` | optional override. Defaults: `claude-opus-5-5` (Anthropic), `gpt-6-luna` (OpenAI) |
 
 This feature is paid by whoever supplies the key: judges use their own. `.env` is git-ignored, so never put a
 key anywhere else.
@@ -353,7 +355,7 @@ need logins, tenant isolation and trust in uploaded infrastructure data. It is d
   with Claude Code, directed the work milestone by milestone, and reviewed and tested the results. No other AI tools were used to build it.
 - **At runtime, only `tremlo ask` uses an LLM, and it is optional.** Every other command, the browser view and
   MCP are deterministic graph queries with no model involved.
-  - **Providers:** **Anthropic** (default model `claude-opus-5-5`) or **OpenAI** (default model `gpt-6.2-sol`), chosen with `LLM_PROVIDER`.
+  - **Providers:** **Anthropic** (default model `claude-opus-5-5`) or **OpenAI** (default model `gpt-6-luna`), chosen with `LLM_PROVIDER`.
   - **Keys:** they go in `.env` as `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` (copy [.env.example](.env.example)).
   - **Live testing:** the OpenAI path was tested live with `gpt-6-luna` on the three demo questions. The Anthropic path is tested against the real SDK with a stubbed HTTP server, not live.
   - **What leaves your machine:** Tremlo sends the question and the tool results (graph data) to the provider you choose. OpenAI keeps Responses API requests by default, because Tremlo links turns by response id.
