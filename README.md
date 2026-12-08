@@ -310,6 +310,25 @@ tremlo blast <resource name> --db /tmp/mine.rl
 To see it in the browser: `tremlo export --db /tmp/mine.rl --out /tmp/mine-web` writes the data and a copy of
 the page into that folder; open `/tmp/mine-web/index.html`.
 
+**What each question needs from your files.** The tremor check works from Terraform alone; the others need a
+little more. Keep all four inputs in place: the `k8s/` and `.github/workflows/` folders must exist, even empty.
+
+| Question | Needs | Without it |
+|---|---|---|
+| `tremlo blast <node>` (tremor check) | Terraform state only | — |
+| `tremlo why <node>` (root cause) | Entries in `changes.json`, each naming the node ids it changed (example below). It looks back 24 hours from now; use `--at <time>` and `--window` for older changes. | "No changes to this node or anything it depends on" |
+| `tremlo pci` (PCI scope) | A database (`aws_db_instance` or `aws_elasticache_cluster`) tagged `classification = "pci"` in Terraform | "PCI scope: 0 nodes" |
+| Links from services to infrastructure | Kubernetes Deployments with `tremlo.io/*` annotations ([CONVENTIONS.md](sample-infra/CONVENTIONS.md#kubernetes-k8syaml)) | Services appear, but unconnected to Terraform resources |
+
+A minimal `changes.json` (`modifies` takes node ids, as `tremlo find` shows them; `author`, `pr` and `pipeline`
+are optional):
+
+```json
+{"changes": [
+  {"id": "chg-1", "ts": "2026-12-08T10:00:00Z", "summary": "Narrow the VPC CIDR", "modifies": ["main"]}
+]}
+```
+
 **Viewing it without pulling.** Pulling the repo is only needed on the command line. For everyday use, the
 build job can publish the result, so people open a page instead. There are three ways, from least to most work:
 
